@@ -9,6 +9,7 @@ import {
   Vitrine,
   VitrineImovel,
   Contato,
+  Regularizacao,
   Login,
   AreaLogada,
   NovaSenha,
@@ -107,6 +108,8 @@ export default function App() {
           <VitrineImovel codigo={rota.codigo} navegar={navegar} />
         ) : rota.pagina === 'contato' ? (
           <Contato navegar={navegar} />
+        ) : rota.pagina === 'regularizacao' ? (
+          <Regularizacao navegar={navegar} />
         ) : rota.pagina === 'vitrine' ? (
           <Vitrine navegar={navegar} filtrosIniciais={rota.filtros} />
         ) : (

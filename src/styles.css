@@ -1129,6 +1129,86 @@ button.primario.busca-botao:hover:not(:disabled) { background: var(--v-painel-ve
 .form-contato button.primario { background: var(--v-painel-verde); }
 .form-contato button.primario:hover { background: var(--v-painel-verde-escuro); }
 
+/* ---------- Página "Regularização de Imóveis" ---------- */
+.pagina-regularizacao { max-width: 980px; margin: 0 auto; padding: 8px 0 32px; }
+
+.regularizacao-hero { text-align: center; padding: 24px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.regularizacao-hero h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.25; margin: 0; max-width: 760px; color: var(--v-navy); }
+.regularizacao-subtitulo { margin: 0; max-width: 640px; color: var(--suave); font-size: 1.02rem; line-height: 1.5; }
+.regularizacao-hero .hero-cta { justify-content: center; }
+.regularizacao-hero .cta-contorno { background: transparent; color: var(--v-painel-verde); border: 1.5px solid var(--v-painel-verde); }
+.regularizacao-hero .cta-contorno:hover { background: color-mix(in srgb, var(--v-painel-verde) 8%, transparent); }
+
+.regularizacao-destaques {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; max-width: 920px; margin-top: 8px;
+}
+.regularizacao-destaque {
+  display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 16px; border-radius: var(--raio);
+  background: var(--superficie); border: 1px solid var(--borda); font-size: 0.92rem; font-weight: 600; color: var(--v-navy);
+}
+.regularizacao-destaque svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--v-painel-verde); margin-top: 1px; }
+
+.regularizacao-servicos h2 { text-align: center; }
+.regularizacao-grupo-subtitulo {
+  text-align: center; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.82rem; font-weight: 800;
+  color: var(--v-teal); margin: 28px 0 16px;
+}
+.regularizacao-grupo-subtitulo:first-of-type { margin-top: 8px; }
+.regularizacao-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.regularizacao-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: var(--raio);
+  background: var(--superficie); border: 1px solid var(--borda);
+}
+.regularizacao-card-icone {
+  width: 42px; height: 42px; border-radius: 10px; background: var(--v-painel-verde); color: #fff;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.regularizacao-card-icone svg { width: 22px; height: 22px; }
+.regularizacao-card h3 { margin: 0; font-size: 1rem; color: var(--v-navy); }
+.regularizacao-card p { margin: 0; font-size: 0.88rem; color: var(--suave); line-height: 1.5; }
+
+.regularizacao-aviso-juridico { margin: 24px 0 0; font-size: 0.82rem; color: var(--suave); text-align: center; }
+
+.regularizacao-passos h2 { text-align: center; }
+.regularizacao-lista-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.regularizacao-lista-passos li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.regularizacao-passo-numero {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--v-painel-verde); color: #fff;
+  display: grid; place-items: center; font-weight: 800; flex-shrink: 0;
+}
+.regularizacao-lista-passos strong { color: var(--v-navy); font-size: 0.98rem; }
+.regularizacao-lista-passos p { margin: 4px 0 0; font-size: 0.88rem; color: var(--suave); line-height: 1.5; }
+
+.regularizacao-faq h2 { text-align: center; }
+.regularizacao-faq-lista { display: flex; flex-direction: column; gap: 10px; max-width: 760px; margin: 0 auto; }
+.regularizacao-faq-item { border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); overflow: hidden; }
+.regularizacao-faq-item h3 { margin: 0; }
+.regularizacao-faq-pergunta {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: none; border: none; cursor: pointer; text-align: left; padding: 16px 18px;
+  font-size: 0.96rem; font-weight: 700; color: var(--v-navy); font-family: inherit;
+}
+.regularizacao-faq-seta { width: 18px; height: 18px; flex-shrink: 0; color: var(--v-teal); transition: transform 0.2s ease; }
+.regularizacao-faq-pergunta[aria-expanded="true"] .regularizacao-faq-seta { transform: rotate(180deg); }
+.regularizacao-faq-resposta { padding: 0 18px 16px; }
+.regularizacao-faq-resposta p { margin: 0; color: var(--suave); font-size: 0.9rem; line-height: 1.55; }
+
+.regularizacao-cta-final p { margin: 0 0 16px; color: var(--suave); }
+
+.regularizacao-aviso-rodape { margin: 24px 0 0; text-align: center; font-size: 0.78rem; color: var(--suave); }
+
+@media (max-width: 960px) {
+  .regularizacao-grade { grid-template-columns: repeat(2, 1fr); }
+  .regularizacao-lista-passos { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .regularizacao-destaques { grid-template-columns: 1fr; }
+  .regularizacao-grade { grid-template-columns: 1fr; }
+  .regularizacao-lista-passos { grid-template-columns: 1fr; }
+  .regularizacao-hero .hero-cta { flex-direction: column; width: 100%; }
+  .regularizacao-hero .hero-cta a, .regularizacao-hero .hero-cta button { width: 100%; }
+}
+
 @media (max-width: 640px) {
   .hero-inicio { min-height: 320px; }
   .hero-conteudo { padding: 32px 20px 72px; }
@@ -1146,6 +1226,10 @@ button.primario.busca-botao:hover:not(:disabled) { background: var(--v-painel-ve
 :root[data-tipografia="editorial"] .vitrine-busca h1,
 :root[data-tipografia="editorial"] .pagina-contato h1,
 :root[data-tipografia="editorial"] .faixa-cta h2,
+:root[data-tipografia="editorial"] .regularizacao-hero h1,
+:root[data-tipografia="editorial"] .regularizacao-servicos h2,
+:root[data-tipografia="editorial"] .regularizacao-passos h2,
+:root[data-tipografia="editorial"] .regularizacao-faq h2,
 :root[data-tipografia="editorial"] .cabecalho-imovel h1 {
   font-family: var(--fonte-titulo);
   letter-spacing: -0.015em;

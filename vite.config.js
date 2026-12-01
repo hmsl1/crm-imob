@@ -37,7 +37,7 @@ function gerarSitemap() {
   return {
     name: 'gerar-sitemap',
     async closeBundle() {
-      const paginasFixas = ['/', '/imoveis', '/contato']
+      const paginasFixas = ['/', '/imoveis', '/contato', '/regularizacao-de-imoveis']
       let urlsImoveis = []
 
       const url = process.env.VITE_SUPABASE_URL
@@ -83,5 +83,9 @@ function gerarSitemap() {
 }
 
 export default defineConfig({
-  plugins: [react(), copiarIndexParasRotas(['painel', 'imoveis', 'contato']), gerarSitemap()],
+  plugins: [
+    react(),
+    copiarIndexParasRotas(['painel', 'imoveis', 'contato', 'regularizacao-de-imoveis']),
+    gerarSitemap(),
+  ],
 })
