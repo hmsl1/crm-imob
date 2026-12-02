@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { RECURSOS } from '../config.js'
-import { linkInicio, linkVitrine, linkContato, linkBuscaImoveis } from '../lib/rota.js'
+import { linkInicio, linkVitrine, linkContato, linkRegularizacao, linkBuscaImoveis } from '../lib/rota.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useFavoritos } from '../lib/favoritos.js'
 import { linkWhatsapp, telefoneExibicao } from '../lib/format.js'
@@ -57,6 +57,9 @@ export function SiteTopo({ navegar, paginaAtiva = '', onAnuncie }) {
         </a>
         <a href={linkContato} className={paginaAtiva === 'contato' ? 'ativo' : ''} onClick={(e) => ir(e, linkContato)}>
           Contato
+        </a>
+        <a href={linkRegularizacao} className={paginaAtiva === 'regularizacao' ? 'ativo' : ''} onClick={(e) => ir(e, linkRegularizacao)}>
+          Regularização
         </a>
         {RECURSOS.favoritosVitrine && favoritos.length > 0 && (
           <a href={linkFavs} className="link-favoritos-topo" onClick={(e) => ir(e, linkFavs)}>
