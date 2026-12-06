@@ -41,7 +41,7 @@ export default function Imoveis({ usuario, pagina, onPagina, abrirImovelId = nul
 
   const carregar = useCallback(async () => {
     const [resImoveis, resCorretores] = await Promise.all([
-      supabase.from('imoveis').select('*').order('created_at', { ascending: false }),
+      supabase.from('imoveis_crm').select('*').order('created_at', { ascending: false }),
       supabase.from('corretores').select('id, nome'),
     ])
     setCarregando(false)

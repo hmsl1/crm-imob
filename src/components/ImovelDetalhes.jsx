@@ -340,7 +340,7 @@ export default function ImovelDetalhes({ imovel, corretores, corretor = '', exis
                 ))}
               </div>
             )}
-            {secao.id === 'proprietario' && RECURSOS.relatorioProprietario && (
+            {secao.id === 'proprietario' && RECURSOS.relatorioProprietario && imovel.proprietario_telefone1 && (
               <div className="relatorio-proprietario">
                 <span className="suave">
                   Acompanhamento:{' '}

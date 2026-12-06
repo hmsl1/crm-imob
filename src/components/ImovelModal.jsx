@@ -22,7 +22,7 @@ import {
   validarImovel,
 } from '../lib/imovel.js'
 import { invalidarCache } from '../lib/cache.js'
-import { acharImoveisNoMesmoEndereco, enderecoMudou } from '../lib/duplicados.js'
+import { acharImoveisNoMesmoEndereco, acharImoveisNoMesmoEnderecoRemoto, juntarAchados, enderecoMudou } from '../lib/duplicados.js'
 import AvisoDuplicado from './AvisoDuplicado.jsx'
 import { nomeDoEmail } from '../lib/format.js'
 import { enviarFoto, apagarFotos, moverFoto, MAX_FOTOS } from '../lib/imagens.js'
@@ -321,7 +321,9 @@ export default function ImovelModal({ imovel, usuario, abaInicial, existentes = 
 
     // outro imóvel no mesmo endereço exato: avisa antes de gravar (só se o endereço é novo ou mudou)
     if (!ignorarDuplicados && enderecoMudou(imovel, form)) {
-      const achados = acharImoveisNoMesmoEndereco(existentes, form, imovel?.id)
+      const locais = acharImoveisNoMesmoEndereco(existentes, form, imovel?.id)
+      const remotos = await acharImoveisNoMesmoEnderecoRemoto(supabase, form, imovel?.id)
+      const achados = juntarAchados(locais, remotos)
       if (achados.length) {
         setAba('principal')
         setDuplicados(achados)

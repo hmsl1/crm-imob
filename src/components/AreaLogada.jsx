@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { RECURSOS } from '../config.js'
 import Kanban from './Kanban.jsx'
 import Dashboard from './Dashboard.jsx'
-import { Imoveis, Proprietarios, Agenda, BuscaGlobalModal, precarregarRestante } from '../componentesPreguicosos.js'
+import { Imoveis, Proprietarios, Agenda, Corretores, BuscaGlobalModal, precarregarRestante } from '../componentesPreguicosos.js'
 import AvisoHoje from './AvisoHoje.jsx'
 import { AvisosContexto } from '../lib/avisosContexto.js'
 import { useAvisosAgenda } from '../lib/useAvisosAgenda.js'
@@ -60,6 +60,8 @@ export default function AreaLogada({ usuario, pagina, onPagina }) {
             <Imoveis {...props} abrirImovelId={alvoPendente?.imovelId ?? null} onLimparAlvo={limparAlvo} />
           ) : pagina === 'proprietarios' ? (
             <Proprietarios {...props} />
+          ) : pagina === 'corretores' ? (
+            <Corretores {...props} />
           ) : pagina === 'agenda' ? (
             <Agenda {...props} />
           ) : pagina === 'dashboard' ? (

@@ -33,7 +33,7 @@ export default function BuscaGlobalModal({ onFechar, onSelecionar }) {
   useEffect(() => {
     let ativo = true
     Promise.all([
-      supabase.from('imoveis').select('*').order('created_at', { ascending: false }),
+      supabase.from('imoveis_crm').select('*').order('created_at', { ascending: false }),
       supabase.from('leads').select('*').order('created_at', { ascending: false }),
     ]).then(([resI, resL]) => {
       if (!ativo) return

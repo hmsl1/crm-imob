@@ -33,8 +33,9 @@ export const CaptacaoRapida = preguicoso(() => import('./components/CaptacaoRapi
 export const Proprietarios = preguicoso(() => import('./components/Proprietarios.jsx'))
 export const PerfilModal = preguicoso(() => import('./components/PerfilModal.jsx'))
 export const BuscaGlobalModal = preguicoso(() => import('./components/BuscaGlobalModal.jsx'))
+export const Corretores = preguicoso(() => import('./components/Corretores.jsx'))
 
-const TODOS_CRM = [Imoveis, Proprietarios, CaptacaoRapida, Agenda, MetasModal, EtapaModal, LeadModal, ImovelDetalhes, ImovelModal, PerfilModal, BuscaGlobalModal]
+const TODOS_CRM = [Imoveis, Proprietarios, CaptacaoRapida, Agenda, MetasModal, EtapaModal, LeadModal, ImovelDetalhes, ImovelModal, PerfilModal, BuscaGlobalModal, Corretores]
 const TODOS_PUBLICO = [Inicio, Vitrine, VitrineImovel, Contato, Regularizacao]
 
 function agendarQuandoOcioso(fn) {

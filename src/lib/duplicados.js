@@ -106,3 +106,27 @@ export function enderecoMudou(original, novo) {
   if (!original) return true
   return !mesmoEndereco(original, novo) || normalizarEndereco(original.endereco) !== normalizarEndereco(novo?.endereco)
 }
+
+// Mesma checagem, mas perguntando pro banco (via função que ignora as regras de segurança por linha)
+// em vez de só olhar os imóveis que o front-end já carregou. Necessário porque, com o endereço de
+// outros corretores escondido, a lista carregada aqui não tem como comparar um imóvel de outra pessoa.
+// Nunca devolve o endereço real do imóvel encontrado: só id, código e título (dados já públicos pra
+// qualquer corretor), o suficiente pra avisar "esse endereço já existe" sem revelar qual é ele.
+export async function acharImoveisNoMesmoEnderecoRemoto(supabase, { endereco, bairro, cidade } = {}, idAtual = null) {
+  if (!normalizarEndereco(endereco)) return []
+  const { data, error } = await supabase.rpc('imovel_mesmo_endereco', {
+    p_endereco: endereco,
+    p_bairro: bairro || null,
+    p_cidade: cidade || null,
+    p_excluir_id: idAtual || null,
+  })
+  if (error || !data) return []
+  return data.map((i) => ({ id: i.id, codigo: i.codigo, titulo: i.titulo, endereco: null, bairro: null, owner_id: 'outro-corretor' }))
+}
+
+// Junta os achados locais (endereço já visível, pode ter bairro/endereço pra mostrar) com os remotos
+// (de outros corretores, sem endereço), sem repetir o mesmo imóvel nas duas listas.
+export function juntarAchados(locais = [], remotos = []) {
+  const ids = new Set(locais.map((i) => i.id))
+  return [...locais, ...remotos.filter((i) => !ids.has(i.id))]
+}

@@ -739,6 +739,11 @@ button.titulo-troca:focus-visible { outline: 2px solid var(--acento-texto); outl
 .lista-proprietarios li { display: flex; align-items: center; gap: 8px; }
 .linha-proprietario { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; text-align: left; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 14px; color: var(--texto); }
 .linha-proprietario .etiqueta { margin-left: auto; }
+.lista-corretores { padding: 12px 16px 32px; max-width: 820px; margin: 0 auto; }
+.lista-corretores ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.linha-corretor { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 14px; }
+.info-corretor { flex: 1; min-width: 160px; display: flex; flex-direction: column; }
+.marcar-ativo { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; }
 .lista-simples { margin: 4px 0 0; padding-left: 18px; font-size: 0.9rem; }
 .linha-do-tempo { list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--borda); display: flex; flex-direction: column; gap: 10px; }
 .linha-do-tempo li { display: grid; grid-template-columns: 90px 1fr; gap: 0 10px; font-size: 0.9rem; position: relative; }
