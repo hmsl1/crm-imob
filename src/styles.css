@@ -346,6 +346,7 @@ dl.dados a { color: var(--acento-texto); }
 .miniatura { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 1px solid var(--borda); background: var(--bg); }
 .miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .miniatura .remover { position: absolute; top: 4px; right: 4px; padding: 0 6px; line-height: 1.5; font-size: 0.8rem; background: rgba(0, 0, 0, 0.65); border: none; color: #fff; }
+.miniatura .editar-foto { position: absolute; top: 4px; right: 28px; padding: 0 6px; line-height: 1.5; font-size: 0.8rem; background: rgba(0, 0, 0, 0.65); border: none; color: #fff; border-radius: 4px; }
 .miniatura .capa-selo, .miniatura .tornar-capa { position: absolute; left: 4px; bottom: 4px; font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; }
 .miniatura .capa-selo { background: var(--acento); color: var(--sobre-primario); }
 .miniatura .tornar-capa { background: rgba(0, 0, 0, 0.65); border: none; color: #fff; }
@@ -538,7 +539,7 @@ button, a, select, label, summary { touch-action: manipulation; } /* sem espera 
   input, select, textarea { font-size: 16px !important; }
   .seta { width: 44px; height: 44px; top: calc(50% - 22px); }
   .galeria-miniaturas button { width: 84px; height: 62px; }
-  .miniatura .remover, .mover-foto button, .miniatura .tornar-capa { min-height: 32px; min-width: 32px; }
+  .miniatura .remover, .mover-foto button, .miniatura .tornar-capa, .miniatura .editar-foto { min-height: 32px; min-width: 32px; }
   /* Vira um "chip" de ação visível, não um <select> discreto perdido no card — em touch não
      dá pra arrastar o card, então essa é a única forma de mudar a etapa pelo celular. */
   .mover-etapa {
@@ -1925,3 +1926,15 @@ button.kpi-card:hover {
   border: 1px solid var(--borda);
   border-radius: var(--raio);
 }
+
+/* Editor de foto (borrar placas/detalhes): fica por cima até do modal de imóvel, então usa um
+   z-index bem alto. Canvas ocupa o espaço disponível mantendo a proporção da foto. */
+.editor-foto-fundo { position: fixed; inset: 0; z-index: 300; background: rgba(0, 0, 0, 0.82); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.editor-foto { width: 100%; max-width: 960px; max-height: 100%; display: flex; flex-direction: column; gap: 10px; background: var(--superficie); border-radius: var(--raio); padding: 12px; }
+.editor-foto-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.9rem; }
+.editor-foto-topo .fechar { background: none; border: none; font-size: 1.1rem; cursor: pointer; padding: 4px 8px; }
+.editor-foto-tela { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #111; border-radius: 8px; overflow: hidden; }
+.editor-foto-canvas { max-width: 100%; max-height: 70vh; width: auto; height: auto; touch-action: none; cursor: crosshair; }
+.editor-foto-controles { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.editor-foto-pincel { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+.editor-foto-acoes { display: flex; gap: 8px; margin-left: auto; }

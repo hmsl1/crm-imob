@@ -26,6 +26,7 @@ import { acharImoveisNoMesmoEndereco, acharImoveisNoMesmoEnderecoRemoto, juntarA
 import AvisoDuplicado from './AvisoDuplicado.jsx'
 import { nomeDoEmail } from '../lib/format.js'
 import { enviarFoto, apagarFotos, moverFoto, MAX_FOTOS } from '../lib/imagens.js'
+import EditorFoto from './EditorFoto.jsx'
 import { useFechamentoAnimado } from '../lib/useFechamentoAnimado.js'
 import { lerRascunho, salvarRascunho, limparRascunho, temConteudo } from '../lib/rascunho.js'
 import { acharPorTelefone, contarImoveis } from '../lib/proprietario.js'
@@ -81,6 +82,7 @@ export default function ImovelModal({ imovel, usuario, abaInicial, existentes = 
   const [arrastandoFoto, setArrastandoFoto] = useState(null)
   const [arrastandoArquivo, setArrastandoArquivo] = useState(false)
   const [alvoFoto, setAlvoFoto] = useState(null)
+  const [editandoFoto, setEditandoFoto] = useState(null) // url da foto aberta no editor de borrão
   const [novas, setNovas] = useState(rascunho?.novas ?? []) // enviadas e ainda não salvas no imóvel
   const [enviando, setEnviando] = useState(false)
   const [salvando, setSalvando] = useState(false)
@@ -268,6 +270,21 @@ export default function ImovelModal({ imovel, usuario, abaInicial, existentes = 
 
   function tornarCapa(url) {
     setFotos((f) => [url, ...f.filter((u) => u !== url)])
+  }
+
+  // Foto borrada no editor: troca a URL na lista. Se a foto editada já era nova (enviada nesta
+  // sessão, ainda não salva no imóvel), apaga a antiga do Storage na hora, igual ao "remover foto".
+  // Se era uma foto já salva do imóvel, deixa o arquivo antigo pra trás: só vai sumir do Storage
+  // quando o imóvel for salvo de fato (mesma regra de "removidas" usada ao excluir uma foto salva).
+  function aplicarFotoEditada(urlAntiga, urlNova) {
+    setFotos((f) => f.map((u) => (u === urlAntiga ? urlNova : u)))
+    if (novas.includes(urlAntiga)) {
+      setNovas((n) => [...n.filter((u) => u !== urlAntiga), urlNova])
+      apagarFotos([urlAntiga]).catch(() => {})
+    } else {
+      setNovas((n) => [...n, urlNova])
+    }
+    setEditandoFoto(null)
   }
 
   async function descartarRascunho() {
@@ -798,6 +815,15 @@ export default function ImovelModal({ imovel, usuario, abaInicial, existentes = 
                         )}
                         <button
                           type="button"
+                          className="editar-foto"
+                          onClick={() => setEditandoFoto(url)}
+                          aria-label={`Borrar placa ou detalhe na foto ${idx + 1}`}
+                          title="Borrar placa ou outro detalhe"
+                        >
+                          🖌️
+                        </button>
+                        <button
+                          type="button"
                           className="remover"
                           onClick={() => removerFoto(url)}
                           aria-label={`Remover foto ${idx + 1}`}
@@ -871,6 +897,14 @@ export default function ImovelModal({ imovel, usuario, abaInicial, existentes = 
           </div>
         </form>
       </div>
+      {editandoFoto && (
+        <EditorFoto
+          url={editandoFoto}
+          donoId={usuario.id}
+          onCancelar={() => setEditandoFoto(null)}
+          onSalvo={(urlNova) => aplicarFotoEditada(editandoFoto, urlNova)}
+        />
+      )}
     </div>
   )
 }
