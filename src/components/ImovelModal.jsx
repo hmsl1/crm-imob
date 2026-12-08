@@ -898,12 +898,14 @@ export default function ImovelModal({ imovel, usuario, abaInicial, existentes = 
         </form>
       </div>
       {editandoFoto && (
-        <EditorFoto
-          url={editandoFoto}
-          donoId={usuario.id}
-          onCancelar={() => setEditandoFoto(null)}
-          onSalvo={(urlNova) => aplicarFotoEditada(editandoFoto, urlNova)}
-        />
+        <div onClick={(e) => e.stopPropagation()}>
+          <EditorFoto
+            url={editandoFoto}
+            donoId={usuario.id}
+            onCancelar={() => setEditandoFoto(null)}
+            onSalvo={(urlNova) => aplicarFotoEditada(editandoFoto, urlNova)}
+          />
+        </div>
       )}
     </div>
   )
