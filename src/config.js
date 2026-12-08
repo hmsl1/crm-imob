@@ -7,6 +7,10 @@ export const MARCA = {
   // Se o arquivo não existir, o sistema mostra só o nome, sem erro.
   // Use null para não ter logo.
   logo: '/logo.png',
+
+  // Slogan curto (mesmo do Instagram da CRZ), repetido na home, na página do proprietário
+  // e no rodapé do site público, pra manter a mesma identidade em todo lugar.
+  slogan: '🌴 Seu imóvel em boas mãos!',
 }
 
 // Domínio oficial e público do site (sem barra no final). Usado para montar URLs absolutas

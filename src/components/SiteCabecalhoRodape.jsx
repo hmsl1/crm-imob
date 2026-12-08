@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { RECURSOS } from '../config.js'
+import { RECURSOS, MARCA } from '../config.js'
 import { linkInicio, linkVitrine, linkContato, linkRegularizacao, linkBuscaImoveis } from '../lib/rota.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useFavoritos } from '../lib/favoritos.js'
@@ -105,6 +105,7 @@ export function SiteRodape({ navegar }) {
           <a href={linkContato} onClick={(e) => ir(e, linkContato)}>Contato</a>
         </nav>
       </div>
+      <p className="rodape-slogan">{MARCA.slogan}</p>
       <div className="rodape-identidade">
         {contato?.nome_responsavel && <strong>{contato.nome_responsavel}</strong>}
         {contato?.creci && <span>CRECI-RJ {contato.creci}</span>}

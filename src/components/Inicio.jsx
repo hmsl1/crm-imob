@@ -9,6 +9,8 @@ import { idsDeVideos } from '../lib/videosSite.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useVitrineImoveis } from '../lib/useVitrineImoveis.js'
 import { lerCache, gravarCache } from '../lib/cache.js'
+import { useSeoPagina } from '../lib/seo.js'
+import { MARCA } from '../config.js'
 import BuscaImoveis from './BuscaImoveis.jsx'
 import LayoutPublico from './LayoutPublico.jsx'
 import ImovelStories from './ImovelStories.jsx'
@@ -29,7 +31,7 @@ const FILTROS_VAZIOS = {
   caracteristicas: [],
   soFavoritos: false,
 }
-const TAGLINE_PADRAO = 'O imóvel certo, do jeito certo.'
+const TAGLINE_PADRAO = 'Casas e apartamentos em Araruama e São Pedro da Aldeia'
 // Banner padrão do topo, usado enquanto não houver uma imagem cadastrada em "hero_imagem_url".
 const BANNER_PADRAO = '/banner-hero.jpg'
 
@@ -44,9 +46,10 @@ export default function Inicio({ navegar }) {
   const trilhaRef = useRef(null)
   const contato = useContatoSite()
 
-  useEffect(() => {
-    document.title = 'CRZ Imóveis'
-  }, [])
+  useSeoPagina(
+    'Imóveis em Araruama e São Pedro da Aldeia | CRZ Negócios Imobiliários',
+    'Casas, apartamentos, terrenos e imóveis comerciais para venda e aluguel em Araruama e São Pedro da Aldeia. Anuncie ou administre seu imóvel com a CRZ.'
+  )
 
   useEffect(() => {
     let ativo = true
@@ -92,19 +95,19 @@ export default function Inicio({ navegar }) {
     <LayoutPublico navegar={navegar} paginaAtiva="inicio">
       <section className="hero-inicio" style={{ backgroundImage: `url(${contato?.hero_imagem_url || BANNER_PADRAO})` }}>
         <div className="hero-conteudo">
+          <span className="hero-slogan">{MARCA.slogan}</span>
           <h1>{contato?.tagline_site || TAGLINE_PADRAO}</h1>
+          <p className="hero-subtitulo">
+            Venda, aluguel e administração de imóveis com atendimento local.
+            {' '}{contato?.nome_responsavel || 'Wallace Cruz'} | CRECI/RJ {contato?.creci || '108.111'}.
+          </p>
           <div className="hero-cta">
-            <button type="button" className="cta-primario" onClick={() => navegar(linkBuscaImoveis({ finalidade: 'venda' }))}>
-              Imóveis à venda
+            <button type="button" className="cta-primario" onClick={() => navegar(linkVitrine)}>
+              Ver imóveis
             </button>
-            <button type="button" className="cta-secundario" onClick={() => navegar(linkBuscaImoveis({ finalidade: 'aluguel' }))}>
-              Alugar
+            <button type="button" className="cta-secundario" onClick={() => window.dispatchEvent(new Event('abrir-anuncie'))}>
+              Anunciar meu imóvel
             </button>
-            {linkFalarEquipe && (
-              <a className="cta-contorno" href={linkFalarEquipe} target="_blank" rel="noreferrer">
-                Falar conosco
-              </a>
-            )}
           </div>
         </div>
       </section>
