@@ -1035,3 +1035,173 @@ grant all on all tables in schema public to service_role;
 grant all on all sequences in schema public to service_role;
 alter default privileges in schema public
   grant all on tables to service_role;
+
+-- ---------------------------------------------------------------
+-- Perfis de acesso dos corretores: diretor, supervisor, corretor, administrativo.
+--    * Diretor e supervisor veem tudo (como já era o "dono da imobiliária" antes, agora por papel
+--      em vez de um e-mail fixo no código).
+--    * Corretor e administrativo só veem o endereço exato e o contato do proprietário dos imóveis
+--      que são deles (cadastraram ou são o captador) — ou de um imóvel de outra pessoa pro qual
+--      tenham uma visita marcada (precisam saber o endereço pra ir até lá). Os demais dados do
+--      imóvel (título, fotos, valores, características...) continuam visíveis pra todos, como já era.
+--    * O e-mail que era "o dono" (negociosimobiliarioscrz@gmail.com) vira o primeiro diretor aqui;
+--      dali em diante quem manda é o papel, editável na tela "Equipe" do painel (só o diretor edita).
+-- ---------------------------------------------------------------
+alter table public.corretores
+  add column if not exists papel text not null default 'corretor'
+    check (papel in ('diretor', 'supervisor', 'corretor', 'administrativo'));
+
+update public.corretores set papel = 'diretor'
+ where e_proprio and lower(email) = 'negociosimobiliarioscrz@gmail.com' and papel <> 'diretor';
+
+create or replace function public.papel_do_usuario()
+returns text language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select c.papel from public.corretores c where c.owner_id = auth.uid() and c.e_proprio limit 1),
+    'corretor'
+  );
+$$;
+revoke all on function public.papel_do_usuario() from public, anon;
+grant execute on function public.papel_do_usuario() to authenticated;
+
+-- Mantida com o mesmo nome (já usada por metas e configurações): antes conferia um e-mail fixo,
+-- agora confere o papel "diretor" — mesmo efeito prático pro Wallace, só que configurável.
+create or replace function public.eh_dono_da_imobiliaria()
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.papel_do_usuario() = 'diretor';
+$$;
+
+-- diretor OU supervisor: vê tudo (endereço exato, contato do proprietário, leads de qualquer corretor)
+create or replace function public.ve_tudo()
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.papel_do_usuario() in ('diretor', 'supervisor');
+$$;
+revoke all on function public.ve_tudo() from public, anon;
+grant execute on function public.ve_tudo() to authenticated;
+
+-- "Meu" imóvel pra fins de visibilidade: quem cadastrou OU o captador (podem ser pessoas diferentes)
+create or replace function public.e_meu_imovel(p_owner_id uuid, p_captador_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select p_owner_id = auth.uid()
+    or exists (select 1 from public.corretores c where c.id = p_captador_id and c.owner_id = auth.uid());
+$$;
+revoke all on function public.e_meu_imovel(uuid, uuid) from public, anon;
+grant execute on function public.e_meu_imovel(uuid, uuid) to authenticated;
+
+-- Tenho uma visita (de um lead meu) marcada nesse imóvel: preciso do endereço pra ir até lá,
+-- mesmo quando o imóvel não é meu.
+create or replace function public.tenho_visita_no_imovel(p_imovel_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.visitas v join public.leads l on l.id = v.lead_id
+     where v.imovel_id = p_imovel_id and l.responsavel_id = auth.uid()
+  );
+$$;
+revoke all on function public.tenho_visita_no_imovel(uuid) from public, anon;
+grant execute on function public.tenho_visita_no_imovel(uuid) to authenticated;
+
+-- leads: diretor E supervisor passam a ver/mexer em qualquer lead (antes só quem era "o dono")
+drop policy if exists "leads: ver" on leads;
+create policy "leads: ver" on leads for select to authenticated
+  using (owner_id = auth.uid() or responsavel_id = auth.uid() or public.ve_tudo());
+drop policy if exists "leads: alterar" on leads;
+create policy "leads: alterar" on leads for update to authenticated
+  using (owner_id = auth.uid() or responsavel_id = auth.uid() or public.ve_tudo())
+  with check (true);   -- ao transferir, o lead deixa de ser "dele"; o criador é protegido pelo gatilho acima
+drop policy if exists "leads: apagar" on leads;
+create policy "leads: apagar" on leads for delete to authenticated
+  using (owner_id = auth.uid() or public.ve_tudo());
+
+-- corretores: diretor também pode alterar o cadastro de outro corretor (papel, nome, ativo/inativo)
+drop policy if exists "corretores: dono altera" on corretores;
+create policy "corretores: dono altera" on corretores for update to authenticated
+  using (owner_id = auth.uid() or public.eh_dono_da_imobiliaria())
+  with check (owner_id = auth.uid() or public.eh_dono_da_imobiliaria());
+
+-- proprietarios: só quem pode ver tudo, quem cadastrou o proprietário, ou quem tem um imóvel
+-- vinculado a ele (cadastrou ou é o captador) consegue ler/alterar o nome e os telefones
+create or replace function public.pode_ver_proprietario(p_proprietario_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.ve_tudo()
+    or exists (select 1 from public.proprietarios p where p.id = p_proprietario_id and p.owner_id = auth.uid())
+    or exists (
+      select 1 from public.imoveis i
+       where i.proprietario_id = p_proprietario_id and public.e_meu_imovel(i.owner_id, i.captador_id)
+    );
+$$;
+revoke all on function public.pode_ver_proprietario(uuid) from public, anon;
+grant execute on function public.pode_ver_proprietario(uuid) to authenticated;
+
+drop policy if exists "proprietarios: leitura geral" on public.proprietarios;
+create policy "proprietarios: leitura geral" on public.proprietarios for select to authenticated
+  using (public.pode_ver_proprietario(id));
+drop policy if exists "proprietarios: alterar" on public.proprietarios;
+create policy "proprietarios: alterar" on public.proprietarios for update to authenticated
+  using (public.pode_ver_proprietario(id)) with check (public.pode_ver_proprietario(id));
+
+-- View usada pelo painel pra LER imóveis (o cadastro/edição continua gravando direto em "imoveis"):
+-- as mesmas linhas e colunas de sempre, só que endereço, coordenadas e contato do proprietário saem
+-- em branco pra quem não pode ver aquele imóvel específico. "pode_ver_sensivel" avisa o front quando
+-- isso aconteceu, pra mostrar "fale com o captador" em vez de um campo vazio.
+create or replace view public.imoveis_crm
+  with (security_invoker = true) as
+select
+  i.id, i.codigo, i.owner_id, i.captador_id, i.titulo, i.tipo, i.finalidade, i.status,
+  case when public.ve_tudo() or public.e_meu_imovel(i.owner_id, i.captador_id) or public.tenho_visita_no_imovel(i.id)
+       then i.endereco else null end as endereco,
+  i.bairro, i.cidade, i.comentarios, i.fotos,
+  case when public.ve_tudo() or public.e_meu_imovel(i.owner_id, i.captador_id) or public.tenho_visita_no_imovel(i.id)
+       then i.proprietario_nome else null end as proprietario_nome,
+  case when public.ve_tudo() or public.e_meu_imovel(i.owner_id, i.captador_id) or public.tenho_visita_no_imovel(i.id)
+       then i.proprietario_telefone1 else null end as proprietario_telefone1,
+  case when public.ve_tudo() or public.e_meu_imovel(i.owner_id, i.captador_id) or public.tenho_visita_no_imovel(i.id)
+       then i.proprietario_telefone2 else null end as proprietario_telefone2,
+  i.valor_venda, i.valor_aluguel, i.valor_condominio, i.valor_iptu, i.iptu_periodo,
+  i.sem_condominio, i.sem_iptu, i.padrao, i.aceita_financiamento, i.exclusividade, i.chave_com_proprietario,
+  i.estado_imovel, i.posicao, i.posicao_solar, i.vista_mar, i.area_construida, i.area_terreno,
+  i.dormitorios, i.suites, i.banheiros, i.salas, i.vagas_cobertas, i.vagas_descobertas,
+  i.elevador, i.andares_predio, i.andar_imovel, i.caracteristicas, i.pisos, i.nome_condominio,
+  i.created_at, i.updated_at, i.proprietario_id, i.captado_em, i.exclusividade_ate,
+  case when public.ve_tudo() or public.e_meu_imovel(i.owner_id, i.captador_id) or public.tenho_visita_no_imovel(i.id)
+       then i.latitude else null end as latitude,
+  case when public.ve_tudo() or public.e_meu_imovel(i.owner_id, i.captador_id) or public.tenho_visita_no_imovel(i.id)
+       then i.longitude else null end as longitude,
+  i.a_completar, i.publicar_no_site,
+  (public.ve_tudo() or public.e_meu_imovel(i.owner_id, i.captador_id) or public.tenho_visita_no_imovel(i.id)) as pode_ver_sensivel
+from public.imoveis i;
+
+grant select on public.imoveis_crm to authenticated;
+
+-- Checagem de endereço duplicado sem expor o endereço de quem não pode ver: compara em segredo
+-- (security definer) contra TODOS os imóveis e devolve só código/título de quem bater, nunca o
+-- endereço em si (o corretor que está cadastrando já sabe o endereço que ele mesmo digitou).
+create extension if not exists "unaccent";
+
+create or replace function public.endereco_normalizado(p_texto text)
+returns text language sql immutable as $$
+  select trim(regexp_replace(
+    regexp_replace(lower(unaccent(coalesce(p_texto, ''))), '\b(n|no|num|numero)\.?\s*(?=\d)', '', 'g'),
+    '[^a-z0-9]+', ' ', 'g'
+  ));
+$$;
+
+create or replace function public.imovel_mesmo_endereco(
+  p_endereco text, p_bairro text default null, p_cidade text default null, p_excluir_id uuid default null)
+returns table (id uuid, codigo text, titulo text)
+language sql stable security definer set search_path = public as $$
+  select i.id, i.codigo, i.titulo
+    from public.imoveis i
+   where (p_excluir_id is null or i.id <> p_excluir_id)
+     and public.endereco_normalizado(p_endereco) <> ''
+     and public.endereco_normalizado(i.endereco) = public.endereco_normalizado(p_endereco)
+     and (
+       public.endereco_normalizado(i.bairro) = '' or public.endereco_normalizado(p_bairro) = ''
+       or public.endereco_normalizado(i.bairro) = public.endereco_normalizado(p_bairro)
+     )
+     and (
+       public.endereco_normalizado(i.cidade) = '' or public.endereco_normalizado(p_cidade) = ''
+       or public.endereco_normalizado(i.cidade) = public.endereco_normalizado(p_cidade)
+     );
+$$;
+revoke all on function public.imovel_mesmo_endereco(text, text, text, uuid) from public, anon;
+grant execute on function public.imovel_mesmo_endereco(text, text, text, uuid) to authenticated;

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { FINALIDADES, PERIODOS_IPTU, temVenda, temAluguel } from '../lib/imovel.js'
-import { exibirCampo, marcadosDoGrupo, rascunhoInicial, calcularAtualizacao } from '../lib/imovelCampos.js'
+import { exibirCampo, marcadosDoGrupo, rascunhoInicial, calcularAtualizacao, campoMascarado } from '../lib/imovelCampos.js'
 import { linkWhatsapp } from '../lib/format.js'
 import { linkMapa, enderecoExato } from '../lib/mapa.js'
 import { situacaoExclusividade } from '../lib/exclusividade.js'
-import { acharImoveisNoMesmoEndereco, enderecoMudou } from '../lib/duplicados.js'
+import { acharImoveisNoMesmoEndereco, acharImoveisNoMesmoEnderecoRemoto, juntarAchados, enderecoMudou } from '../lib/duplicados.js'
 import Opcoes from './Opcoes.jsx'
 import AvisoDuplicado from './AvisoDuplicado.jsx'
 
@@ -49,6 +49,7 @@ export default function CampoImovel({ campo, imovel, corretores, existentes = []
   }
 
   const texto = exibirCampo(campo, imovel, { corretores })
+  const mascarado = campoMascarado(campo, imovel)
   const largo = editando || campo.tipo === 'textarea'
 
   return (
@@ -58,7 +59,11 @@ export default function CampoImovel({ campo, imovel, corretores, existentes = []
         {editor || (
           <>
             <span className={'valor-campo' + (campo.tipo === 'textarea' ? ' multilinha' : '')}>
-              {texto === null ? (
+              {mascarado ? (
+                <em className="nao-informado" title="Só quem captou este imóvel (ou tem visita marcada nele) vê este dado">
+                  Só o captador vê
+                </em>
+              ) : texto === null ? (
                 <em className="nao-informado">Não informado</em>
               ) : campo.tipo === 'telefone' ? (
                 <a href={`tel:${texto}`}>{texto}</a>
@@ -66,14 +71,14 @@ export default function CampoImovel({ campo, imovel, corretores, existentes = []
                 texto
               )}
             </span>
-            {campo.tipo === 'telefone' && texto !== null && (
+            {campo.tipo === 'telefone' && texto !== null && !mascarado && (
               <a className="btn-whatsapp" href={linkWhatsapp(texto)} target="_blank" rel="noreferrer">
                 WhatsApp
               </a>
             )}
-            {campo.mapa && <BotaoMapa imovel={imovel} />}
+            {campo.mapa && !mascarado && <BotaoMapa imovel={imovel} />}
             {campo.tipo === 'exclusividade' && <AlertaExclusividade imovel={imovel} />}
-            {lapis}
+            {!mascarado && lapis}
           </>
         )}
       </dd>
@@ -129,10 +134,14 @@ function EditorCampo({ campo, imovel, corretores, existentes, onCancelar, onSalv
     }
     if (campo.id === 'endereco' && !ignorarDuplicados) {
       const novo = { endereco: rascunho.endereco, bairro: imovel.bairro, cidade: imovel.cidade }
-      const achados = enderecoMudou(imovel, novo) ? acharImoveisNoMesmoEndereco(existentes, novo, imovel.id) : []
-      if (achados.length) {
-        setDuplicados(achados)
-        return
+      if (enderecoMudou(imovel, novo)) {
+        const locais = acharImoveisNoMesmoEndereco(existentes, novo, imovel.id)
+        const remotos = await acharImoveisNoMesmoEnderecoRemoto(supabase, novo, imovel.id)
+        const achados = juntarAchados(locais, remotos)
+        if (achados.length) {
+          setDuplicados(achados)
+          return
+        }
       }
     }
     setSalvando(true)

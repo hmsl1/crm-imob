@@ -81,6 +81,21 @@ export async function enviarFoto(arquivo, donoId, opcoes) {
   return supabase.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl
 }
 
+// Sobe uma foto já editada (ex.: depois de borrar uma placa no editor) como um arquivo novo —
+// nunca sobrescreve o arquivo antigo no mesmo caminho, porque a URL pública fica em cache por 1
+// ano (cacheControl) e quem já tiver visto a foto continuaria vendo a versão antiga. Quem chama
+// isso é responsável por apagar a foto antiga (apagarFotos) depois de trocar a URL na lista.
+export async function enviarFotoEditada(blob, donoId) {
+  const ehWebp = blob.type === 'image/webp'
+  const ext = ehWebp ? 'webp' : 'jpg'
+  const caminho = `${donoId}/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(caminho, blob, { contentType: blob.type || 'image/jpeg', cacheControl: '31536000' })
+  if (error) throw error
+  return supabase.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl
+}
+
 // Extrai o caminho dentro do bucket a partir da URL pública
 export function caminhoDaUrl(url) {
   const marca = `/${BUCKET}/`

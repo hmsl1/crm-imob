@@ -4,6 +4,7 @@ import { RECURSOS } from '../config.js'
 import Marca from './Marca.jsx'
 import { PerfilModal } from '../componentesPreguicosos.js'
 import { useNomeDoCorretor } from '../lib/corretor.js'
+import { useMeuPapel } from '../lib/papel.js'
 import { useAvisos } from '../lib/avisosContexto.js'
 import { resumoDosAvisos } from '../lib/avisos.js'
 import { IconeSino } from './AvisoHoje.jsx'
@@ -15,16 +16,19 @@ const PAGINAS = [
   { id: 'imoveis', rotulo: 'Imóveis', curto: 'Imóveis', icone: 'M12 3 2 12h3v8h5v-6h4v6h5v-8h3Z' },
   { id: 'proprietarios', rotulo: 'Proprietários', curto: 'Donos', icone: 'M12 2 4 6v5c0 5 3.4 9 8 11 4.6-2 8-6 8-11V6Z' },
   { id: 'agenda', rotulo: 'Agenda', curto: 'Agenda', icone: 'M7 2v3M17 2v3M3.5 9h17M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z' },
+  { id: 'corretores', rotulo: 'Equipe', curto: 'Equipe', icone: 'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3Zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z' },
 ]
 
 // Barra superior compartilhada. As ações específicas de cada página entram como children.
 export default function Topo({ usuario, pagina, onPagina, children }) {
   const { nome, cadastrado } = useNomeDoCorretor(usuario)
+  const { ehDiretor } = useMeuPapel(usuario)
   const [perfil, setPerfil] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
   const menuRef = useRef(null)
   const { avisos } = useAvisos()
   const atalhoMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || '')
+  const paginas = ehDiretor ? PAGINAS : PAGINAS.filter((p) => p.id !== 'corretores')
 
   useEffect(() => {
     if (!menuAberto) return
@@ -47,7 +51,7 @@ export default function Topo({ usuario, pagina, onPagina, children }) {
     <header className="topo">
       <Marca />
       <nav className="menu">
-        {PAGINAS.map((p) => {
+        {paginas.map((p) => {
           const selo = p.id === 'agenda' && avisos.total > 0
           return (
             <button
@@ -127,7 +131,7 @@ export default function Topo({ usuario, pagina, onPagina, children }) {
         espremidos numa segunda linha do cabeçalho, que empurrava o conteúdo pra baixo toda
         vez que a página trocava. Some em telas maiores (ver CSS, min-width: 641px). */}
     <nav className="menu-inferior" aria-label="Navegação principal">
-      {PAGINAS.map((p) => {
+      {paginas.map((p) => {
         const selo = p.id === 'agenda' && avisos.total > 0
         return (
           <button

@@ -126,6 +126,14 @@ export const CAMPOS_POR_ABA = {
 const vazio = (v) => v === null || v === undefined || v === ''
 const rotuloDe = (lista, id) => lista.find((i) => i.id === id)?.rotulo ?? id
 
+// Campos que a view imoveis_crm esconde (deixa null) de quem não é o dono/captador do imóvel
+// (nem tem visita marcada nele). "pode_ver_sensivel" (também vindo da view) diz se é por isso que
+// está vazio, pra mostrar um aviso diferente de "não informado".
+export const CAMPOS_SENSIVEIS = ['endereco', 'proprietario_nome', 'proprietario_telefone1', 'proprietario_telefone2']
+export function campoMascarado(c, i) {
+  return CAMPOS_SENSIVEIS.includes(c.id) && i.pode_ver_sensivel === false
+}
+
 // Texto a mostrar para o campo, ou null quando não foi informado
 export function exibirCampo(c, i, ctx = {}) {
   const v = i[c.id]
