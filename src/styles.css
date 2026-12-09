@@ -184,6 +184,14 @@ label.check input { width: auto; }
 .filtros select { min-width: 150px; }
 .contagem-filtro { color: var(--suave); font-size: 0.85rem; margin-left: auto; }
 .vazio-grande { display: grid; justify-items: center; gap: 12px; padding: 64px 16px; color: var(--suave); }
+.procura-nao-encontrada {
+  display: grid; justify-items: center; gap: 6px; text-align: center; margin-top: 12px;
+  padding: 20px; border-radius: var(--raio); background: var(--superficie); border: 1px solid var(--borda);
+  max-width: 420px;
+}
+.procura-nao-encontrada .procura-titulo { font-weight: 700; color: var(--texto); margin: 0; }
+.procura-nao-encontrada p { margin: 0; }
+.procura-nao-encontrada .btn-whatsapp { margin-top: 8px; }
 
 .grade-imoveis { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; padding: 16px; align-items: start; }
 .imovel {

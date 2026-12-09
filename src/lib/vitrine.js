@@ -1,6 +1,7 @@
 // Regras puras da vitrine pública (lista, busca e mensagem de WhatsApp). Sem React nem Supabase.
-import { atendeFinalidade } from './imovel.js'
+import { atendeFinalidade, TIPOS_IMOVEL } from './imovel.js'
 import { atendeCampo } from './opcoesImoveis.js'
+import { moeda } from './format.js'
 
 // Mesmo texto, em qualquer capitalização ou espaçamento, acha o imóvel pelo código ("ca0001", "CA 0001"...)
 const chaveCodigo = (v) => String(v ?? '').toUpperCase().replace(/[\s-]+/g, '')
@@ -79,4 +80,56 @@ export function filtrarVitrine(
 export function mensagemInteresse(imovel) {
   const nome = imovel?.titulo ? ` (${imovel.titulo})` : ''
   return `Olá, tenho interesse no imóvel ${imovel?.codigo ?? ''}${nome}.`
+}
+
+// Monta uma frase com o que a pessoa buscou ("imóvel para alugar em São Pedro da Aldeia, 2+
+// quartos, até R$ 2.500"), a partir dos mesmos filtros usados em filtrarVitrine, pra avisar o
+// corretor no WhatsApp quando a busca não encontrou nada parecido na carteira atual.
+export function descricaoDaProcura({
+  finalidade = '',
+  tipo = '',
+  cidade = '',
+  bairro = '',
+  condominio = '',
+  valorMin = '',
+  valorMax = '',
+  quartosMin = '',
+  vagasMin = '',
+  caracteristicas = [],
+} = {}) {
+  const partes = []
+  const rotuloTipo = TIPOS_IMOVEL.find((t) => t.id === tipo)?.rotulo
+  partes.push(
+    [rotuloTipo || 'Imóvel', finalidade === 'venda' ? 'para comprar' : finalidade === 'aluguel' ? 'para alugar' : null]
+      .filter(Boolean)
+      .join(' ')
+  )
+  const local = [bairro, cidade].filter(Boolean).join(', ')
+  if (local) partes.push(`em ${local}`)
+  if (condominio) partes.push(`no condomínio ${condominio}`)
+  if (quartosMin) partes.push(`${quartosMin}+ quartos`)
+  if (vagasMin) partes.push(`${vagasMin}+ vaga${Number(vagasMin) > 1 ? 's' : ''}`)
+  if (valorMin && valorMax) partes.push(`entre ${moeda(valorMin)} e ${moeda(valorMax)}`)
+  else if (valorMax) partes.push(`até ${moeda(valorMax)}`)
+  else if (valorMin) partes.push(`a partir de ${moeda(valorMin)}`)
+  if (Array.isArray(caracteristicas) && caracteristicas.length > 0) {
+    const rotulos = caracteristicas.map((id) => CHIPS_FILTRO_VITRINE.find((c) => c.id === id)?.rotulo ?? id)
+    partes.push(rotulos.join(', ').toLowerCase())
+  }
+  return partes.join(', ')
+}
+
+// "Olá, Wallace! Não encontrei o que eu procurava no site: imóvel para alugar em São Pedro da
+// Aldeia, 2+ quartos, até R$ 2.500. Pode me avisar se aparecer algo parecido?"
+export function mensagemProcuraSemResultado(filtros, nomeResponsavel) {
+  const saudacao = nomeResponsavel ? `Olá, ${nomeResponsavel.split(' ')[0]}!` : 'Olá!'
+  const descricao = descricaoDaProcura(filtros)
+  const procura = descricao ? ` Procuro: ${descricao}.` : ''
+  return `${saudacao} Não encontrei o que eu procurava no site.${procura} Pode me avisar se aparecer algo parecido?`
+}
+
+// Quando o link de um imóvel específico não existe mais (vendido/alugado/removido)
+export function mensagemImovelNaoEncontrado(codigo, nomeResponsavel) {
+  const saudacao = nomeResponsavel ? `Olá, ${nomeResponsavel.split(' ')[0]}!` : 'Olá!'
+  return `${saudacao} Eu procurava o imóvel ${codigo} e não encontrei mais no site. Pode me ajudar a achar algo parecido?`
 }

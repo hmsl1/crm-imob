@@ -15,7 +15,7 @@ import {
 } from '../lib/imovel.js'
 import { precosDoImovel, moeda, linkWhatsapp } from '../lib/format.js'
 import { chaveBairro } from '../lib/bairros.js'
-import { mensagemInteresse } from '../lib/vitrine.js'
+import { mensagemInteresse, mensagemImovelNaoEncontrado } from '../lib/vitrine.js'
 import { linkVitrine, linkImovel } from '../lib/rota.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useVitrineImoveis, lerImovelCache, buscarImovelVitrinePorCodigo } from '../lib/useVitrineImoveis.js'
@@ -113,6 +113,8 @@ export default function VitrineImovel({ codigo, navegar }) {
   }
 
   if (imovel === null) {
+    const linkProcuraCodigo = whatsapp ? linkWhatsapp(whatsapp, mensagemImovelNaoEncontrado(codigo, contato?.nome_responsavel)) : null
+    const sugeridos = todosImoveis.slice(0, 6)
     return (
       <LayoutPublico navegar={navegar} paginaAtiva="imovel">
         <div className="vazio-grande">
@@ -120,7 +122,28 @@ export default function VitrineImovel({ codigo, navegar }) {
           <button className="primario" onClick={() => navegar(linkVitrine)}>
             Ver todos os imóveis
           </button>
+          {linkProcuraCodigo && (
+            <div className="procura-nao-encontrada">
+              <p className="procura-titulo">Não achou o imóvel que procura?</p>
+              <p>Me conta o que você procura. Se entrar um imóvel parecido, eu te aviso.</p>
+              <a className="btn-whatsapp" href={linkProcuraCodigo} target="_blank" rel="noreferrer">
+                Enviar minha procura no WhatsApp
+              </a>
+            </div>
+          )}
         </div>
+        {sugeridos.length > 0 && (
+          <section className="secao-vitrine secao-semelhantes">
+            <div className="titulo-secao">
+              <h2>Veja outros imóveis disponíveis</h2>
+            </div>
+            <div className="grade-imoveis">
+              {sugeridos.map((i) => (
+                <CardImovel key={i.id} imovel={i} mostrarTipo onAbrir={(c) => navegar(linkImovel(c))} />
+              ))}
+            </div>
+          </section>
+        )}
       </LayoutPublico>
     )
   }

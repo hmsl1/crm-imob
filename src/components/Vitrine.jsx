@@ -5,7 +5,7 @@ import { useContatoSite } from '../lib/useContatoSite.js'
 import { useFavoritos, mensagemFavoritos } from '../lib/favoritos.js'
 import { linkWhatsapp } from '../lib/format.js'
 import { atendeBairro } from '../lib/bairros.js'
-import { filtrarVitrine, buscaEhCodigo } from '../lib/vitrine.js'
+import { filtrarVitrine, buscaEhCodigo, mensagemProcuraSemResultado } from '../lib/vitrine.js'
 import { linkImovel, linkBuscaImoveis } from '../lib/rota.js'
 import BuscaImoveis from './BuscaImoveis.jsx'
 import LayoutPublico from './LayoutPublico.jsx'
@@ -87,6 +87,9 @@ export default function Vitrine({ navegar, filtrosIniciais = {} }) {
   const linkEnviarFavoritos = contato?.whatsapp && imoveisFavoritos.length > 0
     ? linkWhatsapp(contato.whatsapp, mensagemFavoritos(imoveisFavoritos))
     : null
+  const linkProcura = contato?.whatsapp
+    ? linkWhatsapp(contato.whatsapp, mensagemProcuraSemResultado(filtros, contato.nome_responsavel))
+    : null
 
   const abrir = useCallback((codigo) => navegar(linkImovel(codigo)), [navegar])
 
@@ -143,6 +146,15 @@ export default function Vitrine({ navegar, filtrosIniciais = {} }) {
             <button type="button" className="primario" onClick={limparFiltros}>
               Ver todos os imóveis
             </button>
+          )}
+          {!filtros.soFavoritos && linkProcura && (
+            <div className="procura-nao-encontrada">
+              <p className="procura-titulo">Não achou o imóvel que procura?</p>
+              <p>Me conta o que você procura. Se entrar um imóvel parecido, eu te aviso.</p>
+              <a className="btn-whatsapp" href={linkProcura} target="_blank" rel="noreferrer">
+                Enviar minha procura no WhatsApp
+              </a>
+            </div>
           )}
         </div>
       ) : (
