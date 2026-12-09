@@ -42,6 +42,29 @@ export function moeda(valor) {
 }
 
 // Preços a exibir no card: venda, aluguel ou os dois (imóvel de "venda e aluguel")
+const vazio = (v) => v === null || v === undefined || v === ''
+
+// Condomínio + IPTU mensalizado (IPTU anual vira 1/12 por mês), só o que está preenchido e não
+// marcado como "sem condomínio/IPTU". Usado pro pacote mensal do aluguel e pros cards da vitrine.
+export function encargosMensais(imovel) {
+  const condominio = !imovel.sem_condominio && !vazio(imovel.valor_condominio) ? Number(imovel.valor_condominio) : 0
+  const iptu =
+    !imovel.sem_iptu && !vazio(imovel.valor_iptu)
+      ? imovel.iptu_periodo === 'anual'
+        ? Number(imovel.valor_iptu) / 12
+        : Number(imovel.valor_iptu)
+      : 0
+  return { condominio, iptu, total: condominio + iptu }
+}
+
+// Aluguel + condomínio + IPTU mensalizado, só quando há algum encargo além do aluguel em si
+// (senão é igual ao próprio valor do aluguel, não precisa mostrar separado)
+export function pacoteMensalAluguel(imovel) {
+  const { condominio, iptu, total } = encargosMensais(imovel)
+  if (imovel.valor_aluguel == null || total <= 0) return null
+  return Number(imovel.valor_aluguel) + condominio + iptu
+}
+
 export function precosDoImovel(imovel) {
   const itens = []
   if (temVenda(imovel.finalidade) && imovel.valor_venda != null) {

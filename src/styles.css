@@ -222,6 +222,11 @@ label.check input { width: auto; }
 .imovel .corpo .ver-detalhes { color: var(--v-navy); font-weight: 800; }
 .imovel .corpo-divisoria { border-top: 1px solid var(--borda); margin: 10px 0 8px; }
 .imovel .corpo-rodape { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.imovel .encargos-card { color: var(--suave); font-size: 0.78rem; }
+.imovel .corpo .preco .pacote-mensal-card {
+  text-transform: none; font-weight: 500; letter-spacing: normal; font-size: 0.72rem;
+  color: var(--suave); display: block;
+}
 .vitrine .lista-caracteristicas { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 0; padding: 0; color: var(--suave); font-size: 0.86rem; }
 .vitrine .lista-caracteristicas li:not(:last-child)::after { content: none; }
 .vitrine .carac-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--v-navy); }

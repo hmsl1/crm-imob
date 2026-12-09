@@ -1,6 +1,6 @@
 import { RECURSOS } from '../config.js'
 import { TIPOS_IMOVEL, ehDestaqueSite } from '../lib/imovel.js'
-import { precosDoImovel } from '../lib/format.js'
+import { precosDoImovel, moeda, encargosMensais, pacoteMensalAluguel } from '../lib/format.js'
 import { useFavoritos } from '../lib/favoritos.js'
 import { CaracteristicasImovel } from './IconesImovel.jsx'
 
@@ -21,13 +21,20 @@ export default function CardImovel({ imovel, onAbrir, mostrarTipo = false, ehDes
   const destaque = RECURSOS.destaqueManualCapa && (ehDestaque || ehDestaqueSite(imovel))
   const rico = RECURSOS.cardsRicos
 
-  const badgeExtra = rico
-    ? imovel.vista_mar
-      ? 'Vista mar'
-      : imovel.aceita_financiamento
-        ? 'Financiável'
-        : null
-    : null
+  const caracteristicas = Array.isArray(imovel.caracteristicas) ? imovel.caracteristicas : []
+  const selos = rico
+    ? [
+        imovel.estado_imovel === 'novo' && 'Novo',
+        imovel.aceita_financiamento && 'Financiável',
+        caracteristicas.includes('mobiliado') && 'Mobiliado',
+        caracteristicas.includes('piscina') && 'Com piscina',
+        imovel.vista_mar && 'Vista mar',
+      ].filter(Boolean)
+    : []
+
+  const { condominio: condominioMes, iptu: iptuMes } = encargosMensais(imovel)
+  const pacoteAluguel = pacoteMensalAluguel(imovel)
+  const mostrarEncargos = condominioMes > 0 || iptuMes > 0
 
   return (
     <article
@@ -40,7 +47,11 @@ export default function CardImovel({ imovel, onAbrir, mostrarTipo = false, ehDes
         <div className="badges-topo">
           {imovel.nome_condominio && <span className="selo-condominio">{imovel.nome_condominio}</span>}
           {destaque && <span className="selo destaque-site">★ Destaque</span>}
-          {badgeExtra && <span className="selo badge-info">{badgeExtra}</span>}
+          {selos.map((s) => (
+            <span className="selo badge-info" key={s}>
+              {s}
+            </span>
+          ))}
         </div>
         {imovel.foto_capa ? (
           <img
@@ -80,6 +91,16 @@ export default function CardImovel({ imovel, onAbrir, mostrarTipo = false, ehDes
             .join(' · ')}
         </span>
         <CaracteristicasImovel imovel={imovel} />
+        {mostrarEncargos && (
+          <span className="detalhes encargos-card">
+            {[
+              condominioMes > 0 && `Cond. ${moeda(condominioMes)}`,
+              iptuMes > 0 && `IPTU ${moeda(iptuMes)}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        )}
         <div className="corpo-divisoria" />
         <div className="corpo-rodape">
           {precos.length === 0 ? (
@@ -91,6 +112,9 @@ export default function CardImovel({ imovel, onAbrir, mostrarTipo = false, ehDes
               <span className="preco" key={p.id}>
                 {precos.length > 1 && <small>{p.rotulo} </small>}
                 {p.texto}
+                {p.id === 'aluguel' && pacoteAluguel != null && (
+                  <small className="pacote-mensal-card">pacote aprox. {moeda(pacoteAluguel)}/mês</small>
+                )}
               </span>
             ))
           )}

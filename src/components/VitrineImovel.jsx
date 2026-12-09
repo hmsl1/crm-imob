@@ -13,7 +13,7 @@ import {
   atendeFinalidade,
   comCodigo,
 } from '../lib/imovel.js'
-import { precosDoImovel, moeda, linkWhatsapp } from '../lib/format.js'
+import { precosDoImovel, moeda, linkWhatsapp, encargosMensais, pacoteMensalAluguel } from '../lib/format.js'
 import { chaveBairro } from '../lib/bairros.js'
 import { mensagemInteresse, mensagemImovelNaoEncontrado } from '../lib/vitrine.js'
 import { linkVitrine, linkImovel } from '../lib/rota.js'
@@ -159,17 +159,8 @@ export default function VitrineImovel({ codigo, navegar }) {
   const totalVagas = (imovel.vagas_cobertas ?? 0) + (imovel.vagas_descobertas ?? 0)
 
   // Pacote mensal (Aluguel + Condomínio + IPTU mensalizado)
-  const condominioMes = !imovel.sem_condominio && !vazio(imovel.valor_condominio) ? Number(imovel.valor_condominio) : 0
-  const iptuMes =
-    !imovel.sem_iptu && !vazio(imovel.valor_iptu)
-      ? imovel.iptu_periodo === 'anual'
-        ? Number(imovel.valor_iptu) / 12
-        : Number(imovel.valor_iptu)
-      : 0
-  const pacoteAluguel =
-    imovel.valor_aluguel != null && (condominioMes > 0 || iptuMes > 0)
-      ? Number(imovel.valor_aluguel) + condominioMes + iptuMes
-      : null
+  const { condominio: condominioMes, iptu: iptuMes } = encargosMensais(imovel)
+  const pacoteAluguel = pacoteMensalAluguel(imovel)
 
   const dados = [
     !vazio(imovel.area_construida) && [`Área construída`, `${Number(imovel.area_construida)} m²`],
