@@ -8,6 +8,7 @@ import { lerCache, gravarCache } from '../lib/cache.js'
 import Topo from './Topo.jsx'
 import { ImovelModal, ImovelDetalhes, CaptacaoRapida } from '../componentesPreguicosos.js'
 import { situacaoExclusividade } from '../lib/exclusividade.js'
+import { completudeImovel } from '../lib/completudeImovel.js'
 import { EsqueletoGrade } from './Esqueleto.jsx'
 import Toast from './Toast.jsx'
 
@@ -28,6 +29,7 @@ export default function Imoveis({ usuario, pagina, onPagina, abrirImovelId = nul
   const [finalidade, setFinalidade] = useState('')
   const [bairro, setBairro] = useState('')
   const [soCompletar, setSoCompletar] = useState(false) // só os cadastros rápidos que ainda faltam completar
+  const [checklistAberto, setChecklistAberto] = useState(null) // id do imóvel com o checklist de completude aberto
   const [captando, setCaptando] = useState(false)
   // null | { modo: 'ver' | 'editar' | 'novo', id?: string, aba?: string }
   const [aberto, setAberto] = useState(null)
@@ -241,6 +243,31 @@ export default function Imoveis({ usuario, pagina, onPagina, abrirImovelId = nul
                   {(() => {
                     const ex = situacaoExclusividade(i)
                     return ex.estado === 'vence' || ex.estado === 'vencida' ? <span className={'alerta-exclusividade ' + ex.estado}>{ex.texto}</span> : null
+                  })()}
+                  {(() => {
+                    const c = completudeImovel(i)
+                    if (c.percentual === 100) return null
+                    return (
+                      <>
+                        <button
+                          type="button"
+                          className="selo-completude"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setChecklistAberto((id) => (id === i.id ? null : i.id))
+                          }}
+                        >
+                          Cadastro {c.completos}/{c.total} completo
+                        </button>
+                        {checklistAberto === i.id && (
+                          <ul className="lista-completude" onClick={(e) => e.stopPropagation()}>
+                            {c.faltando.map((f) => (
+                              <li key={f}>{f}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </>
+                    )
                   })()}
                 </div>
               </article>
