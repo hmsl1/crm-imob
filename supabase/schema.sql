@@ -882,13 +882,14 @@ insert into public.configuracoes (chave, valor) values
   ('hero_imagem_url', '')
 on conflict (chave) do nothing;
 
--- Mensagens de quem quer anunciar um imóvel com a imobiliária (pop-up "Anuncie seu imóvel").
--- Qualquer visitante pode enviar (insert); só o time (authenticated) lê e acompanha.
+-- Mensagens de quem quer anunciar um imóvel com a imobiliária (página "Anuncie ou administre
+-- seu imóvel"). Qualquer visitante pode enviar (insert); só o time (authenticated) lê e acompanha.
 create table if not exists public.anuncios_recebidos (
   id uuid primary key default gen_random_uuid(),
   nome text not null,
   telefone text not null,
   email text,
+  intencao text, -- 'vender' | 'alugar' | 'administrar' | 'outro'
   tipo_imovel text,
   cidade text,
   bairro text,
@@ -896,6 +897,7 @@ create table if not exists public.anuncios_recebidos (
   atendido boolean not null default false,
   created_at timestamptz not null default now()
 );
+alter table public.anuncios_recebidos add column if not exists intencao text;
 
 alter table public.anuncios_recebidos enable row level security;
 drop policy if exists "anuncios_recebidos: enviar (qualquer visitante)" on public.anuncios_recebidos;

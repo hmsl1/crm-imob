@@ -918,9 +918,6 @@ button.titulo-troca:focus-visible { outline: 2px solid var(--acento-texto); outl
 .rodape-identidade > :is(strong, span, a) ~ :is(strong, span, a)::before { content: '·'; margin-right: 10px; color: rgba(255, 255, 255, 0.3); }
 .rodape-aviso { font-size: 0.76rem; margin: 0; color: rgba(255, 255, 255, 0.5); }
 
-.modal-anuncie label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; margin-bottom: 12px; }
-.modal-anuncie textarea { resize: vertical; }
-
 .previa-capa { margin: -4px 0 4px; }
 .previa-capa img { width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; display: block; }
 
@@ -1234,6 +1231,18 @@ button.primario.busca-botao:hover:not(:disabled) { background: var(--v-painel-ve
 .regularizacao-cta-final p { margin: 0 0 16px; color: var(--suave); }
 
 .regularizacao-aviso-rodape { margin: 24px 0 0; text-align: center; font-size: 0.78rem; color: var(--suave); }
+
+.pagina-anuncie .regularizacao-hero .hero-slogan { font-size: 0.95rem; font-weight: 700; color: var(--v-painel-verde); }
+.anuncie-caminhos.regularizacao-grade { grid-template-columns: repeat(3, 1fr); }
+.anuncie-caminhos .regularizacao-card { align-items: flex-start; }
+.anuncie-caminhos .regularizacao-card .btn-whatsapp { margin-top: 4px; }
+.pagina-anuncie-form { max-width: 640px; margin: 0 auto; }
+.pagina-anuncie-form h2 { text-align: center; }
+.form-anuncie { margin-top: 8px; }
+
+@media (max-width: 960px) {
+  .anuncie-caminhos.regularizacao-grade { grid-template-columns: 1fr; }
+}
 
 @media (max-width: 960px) {
   .regularizacao-grade { grid-template-columns: repeat(2, 1fr); }

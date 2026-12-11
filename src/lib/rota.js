@@ -16,6 +16,8 @@ export function rotaDoCaminho(pathname = '/', search = '') {
 
   if (p === '/regularizacao-de-imoveis') return { pagina: 'regularizacao' }
 
+  if (p === '/anuncie-seu-imovel') return { pagina: 'anuncie' }
+
   if (p === PREFIXO_VITRINE) {
     const sp = new URLSearchParams(search)
     const caracBruto = texto(sp, 'carac')
@@ -47,6 +49,7 @@ export const linkInicio = '/'
 export const linkVitrine = PREFIXO_VITRINE
 export const linkContato = '/contato'
 export const linkRegularizacao = '/regularizacao-de-imoveis'
+export const linkAnuncie = '/anuncie-seu-imovel'
 export const linkImovel = (codigo) => `${PREFIXO_VITRINE}/${encodeURIComponent(codigo)}`
 
 // Monta "/imoveis?tipo=casa&cidade=..." a partir de um objeto de filtros (ignora campos vazios)

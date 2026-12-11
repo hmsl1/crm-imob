@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { RECURSOS, MARCA } from '../config.js'
-import { linkInicio, linkVitrine, linkContato, linkRegularizacao, linkBuscaImoveis } from '../lib/rota.js'
+import { linkInicio, linkVitrine, linkContato, linkRegularizacao, linkAnuncie, linkBuscaImoveis } from '../lib/rota.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useFavoritos } from '../lib/favoritos.js'
 import { linkWhatsapp, telefoneExibicao } from '../lib/format.js'
 import Marca from './Marca.jsx'
 
-// Cabeçalho do site público: "Início", "Imóveis" e "Contato" são páginas; o botão "Anuncie seu
-// imóvel" abre um pop-up (não navega), por isso chama onAnuncie em vez de usar um link.
-export function SiteTopo({ navegar, paginaAtiva = '', onAnuncie }) {
+// Cabeçalho do site público: "Início", "Imóveis", "Contato", "Regularização" e "Anuncie seu
+// imóvel" são todas páginas de verdade (navegação normal, sem pop-up).
+export function SiteTopo({ navegar, paginaAtiva = '' }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
   const contato = useContatoSite()
@@ -66,9 +66,9 @@ export function SiteTopo({ navegar, paginaAtiva = '', onAnuncie }) {
             ♥ Favoritos <span className="badge-fav">{favoritos.length}</span>
           </a>
         )}
-        <button type="button" className="botao-anuncie" onClick={() => { setMenuAberto(false); onAnuncie() }}>
+        <a href={linkAnuncie} className={'botao-anuncie' + (paginaAtiva === 'anuncie' ? ' ativo' : '')} onClick={(e) => ir(e, linkAnuncie)}>
           Anuncie seu imóvel
-        </button>
+        </a>
         {contato?.whatsapp && (
           <a
             className="pill-whatsapp"

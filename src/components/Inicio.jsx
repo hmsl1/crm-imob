@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { RECURSOS } from '../config.js'
-import { linkImovel, linkVitrine, linkBuscaImoveis } from '../lib/rota.js'
+import { linkImovel, linkVitrine, linkBuscaImoveis, linkAnuncie } from '../lib/rota.js'
 import { chaveBairro } from '../lib/bairros.js'
 import { ehDestaqueSite } from '../lib/imovel.js'
 import { precosDoImovel, linkWhatsapp } from '../lib/format.js'
@@ -105,7 +105,7 @@ export default function Inicio({ navegar }) {
             <button type="button" className="cta-primario" onClick={() => navegar(linkVitrine)}>
               Ver imóveis
             </button>
-            <button type="button" className="cta-secundario" onClick={() => window.dispatchEvent(new Event('abrir-anuncie'))}>
+            <button type="button" className="cta-secundario" onClick={() => navegar(linkAnuncie)}>
               Anunciar meu imóvel
             </button>
           </div>
