@@ -12,6 +12,7 @@ import { lerCache, gravarCache } from '../lib/cache.js'
 import { useSeoPagina } from '../lib/seo.js'
 import { MARCA } from '../config.js'
 import BuscaImoveis from './BuscaImoveis.jsx'
+import BlocoConfianca from './BlocoConfianca.jsx'
 import LayoutPublico from './LayoutPublico.jsx'
 import ImovelStories from './ImovelStories.jsx'
 import CardImovel from './CardImovel.jsx'
@@ -242,6 +243,8 @@ export default function Inicio({ navegar }) {
         </section>
       )}
 
+      <BlocoConfianca />
+
       {depoimentos.length > 0 && (
         <section className="secao-vitrine">
           <h2>O que dizem sobre nós</h2>
@@ -249,7 +252,11 @@ export default function Inicio({ navegar }) {
             {depoimentos.map((d) => (
               <blockquote key={d.id} className="depoimento">
                 <p>“{d.texto}”</p>
-                <cite>{d.nome}</cite>
+                <cite>
+                  {d.nome}
+                  {d.bairro && ` · ${d.bairro}`}
+                  {d.servico && ` · ${d.servico}`}
+                </cite>
               </blockquote>
             ))}
           </div>

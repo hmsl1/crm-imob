@@ -11,6 +11,7 @@ import {
   Contato,
   Regularizacao,
   Anuncie,
+  Privacidade,
   Login,
   AreaLogada,
   NovaSenha,
@@ -113,6 +114,8 @@ export default function App() {
           <Regularizacao navegar={navegar} />
         ) : rota.pagina === 'anuncie' ? (
           <Anuncie navegar={navegar} />
+        ) : rota.pagina === 'privacidade' ? (
+          <Privacidade navegar={navegar} />
         ) : rota.pagina === 'vitrine' ? (
           <Vitrine navegar={navegar} filtrosIniciais={rota.filtros} />
         ) : (

@@ -879,7 +879,11 @@ insert into public.configuracoes (chave, valor) values
   ('sobre_empresa', ''),
   ('instagram_handle', ''),
   ('videos_site', ''),
-  ('hero_imagem_url', '')
+  ('hero_imagem_url', ''),
+  ('foto_responsavel_url', ''),
+  ('area_atendimento', 'Araruama e São Pedro da Aldeia'),
+  ('horario_atendimento', ''),
+  ('google_business_url', '')
 on conflict (chave) do nothing;
 
 -- Mensagens de quem quer anunciar um imóvel com a imobiliária (página "Anuncie ou administre
@@ -944,11 +948,15 @@ grant select, update on public.contatos_recebidos to authenticated;
 create table if not exists public.depoimentos (
   id uuid primary key default gen_random_uuid(),
   nome text not null,
+  bairro text,
+  servico text, -- ex.: "Venda", "Aluguel", "Administração" — opcional, só aparece se preenchido
   texto text not null,
   ativo boolean not null default true,
   ordem int not null default 0,
   created_at timestamptz not null default now()
 );
+alter table public.depoimentos add column if not exists bairro text;
+alter table public.depoimentos add column if not exists servico text;
 
 alter table public.depoimentos enable row level security;
 drop policy if exists "depoimentos: leitura (time)" on public.depoimentos;
@@ -1007,16 +1015,21 @@ select
   max(c.valor) filter (where c.chave = 'sobre_empresa') as sobre_empresa,
   max(c.valor) filter (where c.chave = 'instagram_handle') as instagram_handle,
   max(c.valor) filter (where c.chave = 'videos_site') as videos_site,
-  max(c.valor) filter (where c.chave = 'hero_imagem_url') as hero_imagem_url
+  max(c.valor) filter (where c.chave = 'hero_imagem_url') as hero_imagem_url,
+  max(c.valor) filter (where c.chave = 'foto_responsavel_url') as foto_responsavel_url,
+  max(c.valor) filter (where c.chave = 'area_atendimento') as area_atendimento,
+  max(c.valor) filter (where c.chave = 'horario_atendimento') as horario_atendimento,
+  max(c.valor) filter (where c.chave = 'google_business_url') as google_business_url
 from public.configuracoes c
 where c.chave in (
   'whatsapp_vitrine', 'nome_responsavel', 'creci', 'email_contato',
-  'tagline_site', 'sobre_empresa', 'instagram_handle', 'videos_site', 'hero_imagem_url'
+  'tagline_site', 'sobre_empresa', 'instagram_handle', 'videos_site', 'hero_imagem_url',
+  'foto_responsavel_url', 'area_atendimento', 'horario_atendimento', 'google_business_url'
 );
 
 drop view if exists public.vitrine_depoimentos;
 create view public.vitrine_depoimentos as
-select id, nome, texto from public.depoimentos where ativo order by ordem, created_at;
+select id, nome, bairro, servico, texto from public.depoimentos where ativo order by ordem, created_at;
 
 grant select on public.vitrine_imoveis, public.vitrine_imovel, public.vitrine_bairros, public.vitrine_contato, public.vitrine_depoimentos
   to anon, authenticated;

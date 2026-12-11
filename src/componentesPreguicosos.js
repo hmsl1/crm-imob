@@ -16,6 +16,7 @@ export const VitrineImovel = preguicoso(() => import('./components/VitrineImovel
 export const Contato = preguicoso(() => import('./components/Contato.jsx'))
 export const Regularizacao = preguicoso(() => import('./components/Regularizacao.jsx'))
 export const Anuncie = preguicoso(() => import('./components/Anuncie.jsx'))
+export const Privacidade = preguicoso(() => import('./components/Privacidade.jsx'))
 
 // Painel CRM (carregado só quando acessa /painel ou recuperação de senha)
 export const Login = preguicoso(() => import('./components/Login.jsx'))
@@ -37,7 +38,7 @@ export const BuscaGlobalModal = preguicoso(() => import('./components/BuscaGloba
 export const Corretores = preguicoso(() => import('./components/Corretores.jsx'))
 
 const TODOS_CRM = [Imoveis, Proprietarios, CaptacaoRapida, Agenda, MetasModal, EtapaModal, LeadModal, ImovelDetalhes, ImovelModal, PerfilModal, BuscaGlobalModal, Corretores]
-const TODOS_PUBLICO = [Inicio, Vitrine, VitrineImovel, Contato, Regularizacao, Anuncie]
+const TODOS_PUBLICO = [Inicio, Vitrine, VitrineImovel, Contato, Regularizacao, Anuncie, Privacidade]
 
 function agendarQuandoOcioso(fn) {
   if (navigator.connection?.saveData) return () => {}

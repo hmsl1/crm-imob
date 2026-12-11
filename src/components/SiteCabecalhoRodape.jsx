@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { RECURSOS, MARCA } from '../config.js'
-import { linkInicio, linkVitrine, linkContato, linkRegularizacao, linkAnuncie, linkBuscaImoveis } from '../lib/rota.js'
+import { linkInicio, linkVitrine, linkContato, linkRegularizacao, linkAnuncie, linkPrivacidade, linkBuscaImoveis } from '../lib/rota.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useFavoritos } from '../lib/favoritos.js'
 import { linkWhatsapp, telefoneExibicao } from '../lib/format.js'
@@ -117,6 +117,9 @@ export function SiteRodape({ navegar }) {
         )}
       </div>
       <p className="rodape-aviso">Imagens e valores sujeitos a alteração sem aviso prévio.</p>
+      <a className="rodape-privacidade" href={linkPrivacidade} onClick={(e) => ir(e, linkPrivacidade)}>
+        Política de privacidade
+      </a>
     </footer>
   )
 }
