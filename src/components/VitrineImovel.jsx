@@ -16,7 +16,7 @@ import {
 import { precosDoImovel, moeda, linkWhatsapp, encargosMensais, pacoteMensalAluguel } from '../lib/format.js'
 import { chaveBairro } from '../lib/bairros.js'
 import { mensagemInteresse, mensagemImovelNaoEncontrado } from '../lib/vitrine.js'
-import { linkVitrine, linkImovel } from '../lib/rota.js'
+import { linkVitrine, linkImovel, linkContatoImovel } from '../lib/rota.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useVitrineImoveis, lerImovelCache, buscarImovelVitrinePorCodigo } from '../lib/useVitrineImoveis.js'
 import { useFavoritos } from '../lib/favoritos.js'
@@ -265,6 +265,9 @@ export default function VitrineImovel({ codigo, navegar }) {
           Agendar visita pelo WhatsApp
         </a>
       )}
+      <button type="button" className="link link-contato-imovel" onClick={() => navegar(linkContatoImovel(imovel.codigo, imovel.titulo))}>
+        Prefiro mandar uma mensagem
+      </button>
 
       <div className="acoes-sidebar">
         {RECURSOS.favoritosVitrine && (
@@ -431,6 +434,11 @@ export default function VitrineImovel({ codigo, navegar }) {
               <a className="botao-whatsapp-grande" href={linkFalar} target="_blank" rel="noreferrer">
                 Falar no WhatsApp sobre este imóvel
               </a>
+            )}
+            {!usarBento && (
+              <button type="button" className="link link-contato-imovel" onClick={() => navegar(linkContatoImovel(imovel.codigo, imovel.titulo))}>
+                Prefiro mandar uma mensagem
+              </button>
             )}
 
             {imovel.comentarios && (

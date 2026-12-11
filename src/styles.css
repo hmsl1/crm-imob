@@ -92,6 +92,8 @@ label.check input { width: auto; }
 
 .erro { color: var(--perigo); margin: 8px 0; }
 .aviso { color: var(--ok); margin: 8px 0; }
+.aviso .btn-whatsapp { margin-top: 6px; }
+.contato-sobre-imovel { margin: -8px 0 12px; font-size: 0.88rem; }
 .faixa { margin: 0; padding: 8px 16px; background: color-mix(in srgb, var(--perigo) 12%, transparent); }
 
 .centro { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
@@ -1653,6 +1655,8 @@ button.primario.busca-botao:hover:not(:disabled) { background: var(--v-painel-ve
   background: var(--v-painel-verde, var(--acento));
   color: var(--v-painel-creme, var(--sobre-primario));
 }
+
+.link-contato-imovel { display: block; text-align: center; margin: 4px 0 0; font-size: 0.86rem; color: var(--v-teal, var(--acento)); }
 
 .acoes-sidebar {
   display: grid;

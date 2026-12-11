@@ -924,10 +924,16 @@ create table if not exists public.contatos_recebidos (
   nome text not null,
   telefone text not null,
   email text,
+  intencao text, -- 'comprar' | 'alugar' | 'vender' | 'administrar' | 'regularizar' | 'outro'
+  imovel_codigo text,
+  imovel_titulo text,
   mensagem text,
   atendido boolean not null default false,
   created_at timestamptz not null default now()
 );
+alter table public.contatos_recebidos add column if not exists intencao text;
+alter table public.contatos_recebidos add column if not exists imovel_codigo text;
+alter table public.contatos_recebidos add column if not exists imovel_titulo text;
 
 alter table public.contatos_recebidos enable row level security;
 drop policy if exists "contatos_recebidos: enviar (qualquer visitante)" on public.contatos_recebidos;

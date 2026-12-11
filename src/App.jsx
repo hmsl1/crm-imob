@@ -109,7 +109,7 @@ export default function App() {
         {rota.pagina === 'imovel' ? (
           <VitrineImovel codigo={rota.codigo} navegar={navegar} />
         ) : rota.pagina === 'contato' ? (
-          <Contato navegar={navegar} />
+          <Contato navegar={navegar} imovelCodigo={rota.imovelCodigo} imovelTitulo={rota.imovelTitulo} />
         ) : rota.pagina === 'regularizacao' ? (
           <Regularizacao navegar={navegar} />
         ) : rota.pagina === 'anuncie' ? (

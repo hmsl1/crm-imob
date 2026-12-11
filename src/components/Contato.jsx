@@ -5,12 +5,28 @@ import { validarWhatsapp } from '../lib/configuracoes.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import LayoutPublico from './LayoutPublico.jsx'
 
-const VAZIO = { nome: '', telefone: '', email: '', mensagem: '' }
+const INTENCOES = [
+  { id: 'comprar', rotulo: 'Comprar' },
+  { id: 'alugar', rotulo: 'Alugar' },
+  { id: 'vender', rotulo: 'Vender' },
+  { id: 'administrar', rotulo: 'Administrar' },
+  { id: 'regularizar', rotulo: 'Regularizar' },
+  { id: 'outro', rotulo: 'Outro' },
+]
 
-// Página "Contato": fala com a equipe (WhatsApp/e-mail) e um formulário de contato geral
-// ("o que você procura"), diferente do pop-up "Anuncie seu imóvel" (que é para quem quer vender/alugar).
-export default function Contato({ navegar }) {
-  const [form, setForm] = useState(VAZIO)
+const vazioInicial = (imovelCodigo, imovelTitulo) => ({
+  nome: '',
+  telefone: '',
+  email: '',
+  intencao: '',
+  mensagem: imovelCodigo ? `Tenho interesse no imóvel ${imovelTitulo ? `${imovelTitulo} ` : ''}(${imovelCodigo}).` : '',
+})
+
+// Página "Contato": fala com a equipe (WhatsApp/e-mail) e um formulário de contato geral, com
+// campo de intenção obrigatório. Quando vem de um imóvel (?imovel=CODIGO&titulo=...), a mensagem
+// já chega preenchida com o código e o título.
+export default function Contato({ navegar, imovelCodigo = '', imovelTitulo = '' }) {
+  const [form, setForm] = useState(() => vazioInicial(imovelCodigo, imovelTitulo))
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
@@ -23,6 +39,7 @@ export default function Contato({ navegar }) {
     if (!form.nome.trim()) return setErro('Informe seu nome.')
     const erroTelefone = validarWhatsapp(form.telefone)
     if (erroTelefone) return setErro(erroTelefone)
+    if (!form.intencao) return setErro('Selecione o que você procura.')
 
     setErro('')
     setEnviando(true)
@@ -30,13 +47,20 @@ export default function Contato({ navegar }) {
       nome: form.nome.trim(),
       telefone: digitosWhatsapp(form.telefone),
       email: form.email.trim() || null,
+      intencao: form.intencao,
+      imovel_codigo: imovelCodigo || null,
+      imovel_titulo: imovelTitulo || null,
       mensagem: form.mensagem.trim() || null,
     })
     setEnviando(false)
     if (error) return setErro('Não foi possível enviar agora. Tente novamente em instantes.')
     setEnviado(true)
-    setForm(VAZIO)
+    setForm(vazioInicial(imovelCodigo, imovelTitulo))
   }
+
+  const linkWppConfirmacao = contato?.whatsapp
+    ? linkWhatsapp(contato.whatsapp, imovelCodigo ? `Olá! Tenho interesse no imóvel ${imovelCodigo}.` : 'Olá, gostaria de mais informações')
+    : null
 
   return (
     <LayoutPublico navegar={navegar} paginaAtiva="contato">
@@ -135,6 +159,11 @@ export default function Contato({ navegar }) {
 
           <form className="form-contato" onSubmit={enviar} noValidate>
             <h2>Envie sua mensagem</h2>
+            {imovelCodigo && (
+              <p className="suave contato-sobre-imovel">
+                Sobre o imóvel {imovelTitulo ? `${imovelTitulo} ` : ''}({imovelCodigo})
+              </p>
+            )}
             <label>
               Nome
               <input type="text" required {...marca('nome')} />
@@ -150,12 +179,32 @@ export default function Contato({ navegar }) {
               </label>
             </div>
             <label>
-              O que você procura (opcional)
+              O que você precisa?
+              <select required {...marca('intencao')}>
+                <option value="">Selecione</option>
+                {INTENCOES.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.rotulo}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Conte um pouco mais (opcional)
               <textarea rows={3} {...marca('mensagem')} />
             </label>
 
             {erro && <p className="erro">{erro}</p>}
-            {enviado && <p className="aviso">Recebemos sua mensagem. Entraremos em contato em breve!</p>}
+            {enviado && (
+              <div className="aviso">
+                <p>Recebemos sua mensagem. Entraremos em contato em breve!</p>
+                {linkWppConfirmacao && (
+                  <a className="btn-whatsapp" href={linkWppConfirmacao} target="_blank" rel="noreferrer">
+                    Prefiro falar agora pelo WhatsApp
+                  </a>
+                )}
+              </div>
+            )}
 
             <div className="acoes">
               <span className="espaco" />

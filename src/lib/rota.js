@@ -12,7 +12,10 @@ export function rotaDoCaminho(pathname = '/', search = '') {
   const mImovel = /^\/imoveis\/([^/]+)$/.exec(p)
   if (mImovel) return { pagina: 'imovel', codigo: decodeURIComponent(mImovel[1]).trim().toUpperCase() }
 
-  if (p === '/contato') return { pagina: 'contato' }
+  if (p === '/contato') {
+    const sp = new URLSearchParams(search)
+    return { pagina: 'contato', imovelCodigo: texto(sp, 'imovel'), imovelTitulo: texto(sp, 'titulo') }
+  }
 
   if (p === '/regularizacao-de-imoveis') return { pagina: 'regularizacao' }
 
@@ -54,6 +57,16 @@ export const linkRegularizacao = '/regularizacao-de-imoveis'
 export const linkAnuncie = '/anuncie-seu-imovel'
 export const linkPrivacidade = '/politica-de-privacidade'
 export const linkImovel = (codigo) => `${PREFIXO_VITRINE}/${encodeURIComponent(codigo)}`
+
+// "/contato?imovel=CA0001&titulo=..." — usado pelo link "Prefiro mensagem" da página do imóvel,
+// pra chegar no formulário de contato já com o código e o título preenchidos.
+export function linkContatoImovel(codigo, titulo) {
+  const sp = new URLSearchParams()
+  if (codigo) sp.set('imovel', codigo)
+  if (titulo) sp.set('titulo', titulo)
+  const qs = sp.toString()
+  return qs ? `${linkContato}?${qs}` : linkContato
+}
 
 // Monta "/imoveis?tipo=casa&cidade=..." a partir de um objeto de filtros (ignora campos vazios)
 export function linkBuscaImoveis(filtros = {}) {
