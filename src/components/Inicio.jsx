@@ -101,7 +101,7 @@ export default function Inicio({ navegar }) {
           <h1>{contato?.tagline_site || TAGLINE_PADRAO}</h1>
           <p className="hero-subtitulo">
             Venda, aluguel e administração de imóveis com atendimento local.
-            {' '}{contato?.nome_responsavel || 'Wallace Cruz'} | CRECI/RJ {contato?.creci || '108.111'}.
+            {' '}{contato?.nome_responsavel || 'Wallace Cruz'} | CRECI-RJ {contato?.creci || '108.111'}.
           </p>
           <div className="hero-cta">
             <button type="button" className="cta-primario" onClick={() => navegar(linkVitrine)}>

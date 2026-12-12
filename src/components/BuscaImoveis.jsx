@@ -17,9 +17,7 @@ export default function BuscaImoveis({ imoveis, valores, aoMudar, aoBuscar, ocul
   const condominios = useMemo(() => opcoesDoCampo(imoveis, 'nome_condominio'), [imoveis])
 
   const temFiltroAvancadoAtivo = Boolean(valores.tipo || valores.condominio || valores.quartosMin || valores.vagasMin)
-  const [maisFiltros, setMaisFiltros] = useState(
-    () => temFiltroAvancadoAtivo || (typeof window !== 'undefined' && window.innerWidth >= 700)
-  )
+  const [maisFiltros, setMaisFiltros] = useState(() => temFiltroAvancadoAtivo)
 
   const campo = (nome) => ({
     value: valores[nome] ?? '',

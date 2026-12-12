@@ -263,7 +263,7 @@ export default function Regularizacao({ navegar }) {
         </section>
 
         <p className="regularizacao-aviso-rodape">
-          CRZ Negócios Imobiliários · CRECI/RJ 108.111. Custas, emolumentos e impostos não estão incluídos nos honorários.
+          CRZ Negócios Imobiliários · CRECI-RJ 108.111. Custas, emolumentos e impostos não estão incluídos nos honorários.
           Prazos dependem de cartórios e órgãos públicos. Os dados enviados são usados apenas para a análise do seu caso.
         </p>
       </section>

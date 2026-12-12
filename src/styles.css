@@ -1042,7 +1042,7 @@ button.titulo-troca:focus-visible { outline: 2px solid var(--acento-texto); outl
 .busca-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 8px; width: 100%; }
 .busca-grade select, .busca-grade input { height: 44px; border-radius: 10px; }
 .busca-grade-avancada { margin-top: 8px; }
-.busca-mais-filtros-botao { margin: 2px 0 0; font-weight: 600; }
+.busca-mais-filtros-botao { margin: 2px 0 0; font-weight: 600; color: var(--v-teal, var(--acento)); }
 @media (max-width: 480px) {
   .busca-grade { grid-template-columns: 1fr; }
 }

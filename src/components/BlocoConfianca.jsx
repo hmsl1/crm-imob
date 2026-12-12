@@ -1,5 +1,9 @@
 import { useContatoSite } from '../lib/useContatoSite.js'
 
+// Foto padrão do responsável (Wallace), usada enquanto "foto_responsavel_url" não é
+// configurado no banco — mesmo padrão do BANNER_PADRAO em Inicio.jsx.
+const FOTO_PADRAO = '/wallace.jpg'
+
 // Bloco de confiança mostrado na home, antes do rodapé: quem é o responsável, CRECI, área de
 // atendimento e Instagram — pra aparecer antes de o visitante precisar rolar até o rodapé.
 export default function BlocoConfianca() {
@@ -12,7 +16,7 @@ export default function BlocoConfianca() {
     <section className="secao-vitrine">
       <div className="bloco-confianca">
         <span className="bloco-confianca-foto" aria-hidden="true">
-          {contato?.foto_responsavel_url ? <img src={contato.foto_responsavel_url} alt="" /> : <IconePessoa />}
+          <img src={contato?.foto_responsavel_url || FOTO_PADRAO} alt="" />
         </span>
         <div className="bloco-confianca-texto">
           {contato?.nome_responsavel && <strong>{contato.nome_responsavel}</strong>}
@@ -36,14 +40,5 @@ export default function BlocoConfianca() {
         </div>
       </div>
     </section>
-  )
-}
-
-function IconePessoa() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="8" r="3.2" />
-      <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />
-    </svg>
   )
 }

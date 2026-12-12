@@ -114,7 +114,7 @@ export default function Contato({ navegar, imovelCodigo = '', imovelTitulo = '' 
                   <strong>
                     {contato?.nome_responsavel}
                     {contato?.nome_responsavel && contato?.creci ? ' · ' : ''}
-                    {contato?.creci && `CRECI ${contato.creci}`}
+                    {contato?.creci && `CRECI-RJ ${contato.creci}`}
                   </strong>
                 </span>
               </div>

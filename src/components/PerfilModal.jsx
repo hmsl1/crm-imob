@@ -228,7 +228,7 @@ export default function PerfilModal({ usuario, nomeAtual, onFechar }) {
                 <input value={nomeResponsavel} onChange={(e) => setNomeResponsavel(e.target.value)} placeholder="Ex.: Wallace Cruz" />
               </label>
               <label>
-                CRECI
+                CRECI-RJ
                 <input value={creci} onChange={(e) => setCreci(e.target.value)} placeholder="Ex.: 108.111" />
               </label>
             </div>
@@ -236,7 +236,7 @@ export default function PerfilModal({ usuario, nomeAtual, onFechar }) {
               E-mail de contato
               <input type="email" value={emailContato} onChange={(e) => setEmailContato(e.target.value)} />
             </label>
-            <p className="dica">Nome, CRECI e e-mail aparecem no rodapé do site público.</p>
+            <p className="dica">Nome, CRECI-RJ e e-mail aparecem no rodapé do site público.</p>
 
             <label>
               Imagem de capa (Início)
