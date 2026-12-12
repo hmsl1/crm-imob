@@ -1,6 +1,7 @@
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useSeoPagina } from '../lib/seo.js'
-import { linkContato } from '../lib/rota.js'
+import { linkContato, linkPrivacidade } from '../lib/rota.js'
+import { SITE_URL } from '../config.js'
 import LayoutPublico from './LayoutPublico.jsx'
 
 // Política de privacidade simples: o site só coleta nome, WhatsApp e, opcionalmente, e-mail e
@@ -14,6 +15,7 @@ export default function Privacidade({ navegar }) {
 
   return (
     <LayoutPublico navegar={navegar} paginaAtiva="privacidade">
+      <link rel="canonical" href={`${SITE_URL}${linkPrivacidade}`} />
       <section className="pagina-contato pagina-privacidade">
         <h1>Política de privacidade</h1>
 

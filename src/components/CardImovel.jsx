@@ -2,6 +2,7 @@ import { RECURSOS } from '../config.js'
 import { TIPOS_IMOVEL, ehDestaqueSite } from '../lib/imovel.js'
 import { precosDoImovel, moeda, encargosMensais, pacoteMensalAluguel } from '../lib/format.js'
 import { useFavoritos } from '../lib/favoritos.js'
+import { linkImovel } from '../lib/rota.js'
 import { CaracteristicasImovel } from './IconesImovel.jsx'
 
 const rotulo = (lista, id) => lista.find((i) => i.id === id)?.rotulo ?? id
@@ -36,12 +37,19 @@ export default function CardImovel({ imovel, onAbrir, mostrarTipo = false, ehDes
   const pacoteAluguel = pacoteMensalAluguel(imovel)
   const mostrarEncargos = condominioMes > 0 || iptuMes > 0
 
+  // Link de verdade (não só uma div clicável): dá pra abrir em nova aba (ctrl/cmd+clique, clique do
+  // meio), copiar o endereço e compartilhar — e ajuda o Google a rastrear cada imóvel pela vitrine.
+  function aoClicar(e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    onAbrir(imovel.codigo)
+  }
+
   return (
-    <article
+    <a
       className={'imovel' + (rico ? ' imovel-rico' : '')}
-      tabIndex={0}
-      onClick={() => onAbrir(imovel.codigo)}
-      onKeyDown={(e) => e.key === 'Enter' && onAbrir(imovel.codigo)}
+      href={linkImovel(imovel.codigo)}
+      onClick={aoClicar}
     >
       <div className="foto">
         <div className="badges-topo">
@@ -121,6 +129,6 @@ export default function CardImovel({ imovel, onAbrir, mostrarTipo = false, ehDes
           <span className="link ver-detalhes">Ver detalhes →</span>
         </div>
       </div>
-    </article>
+    </a>
   )
 }

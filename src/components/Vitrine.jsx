@@ -3,10 +3,12 @@ import { RECURSOS } from '../config.js'
 import { useVitrineImoveis } from '../lib/useVitrineImoveis.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useFavoritos, mensagemFavoritos } from '../lib/favoritos.js'
-import { linkWhatsapp } from '../lib/format.js'
+import { linkWhatsapp, digitosWhatsapp } from '../lib/format.js'
 import { atendeBairro } from '../lib/bairros.js'
-import { filtrarVitrine, buscaEhCodigo, mensagemProcuraSemResultado } from '../lib/vitrine.js'
-import { linkImovel, linkBuscaImoveis } from '../lib/rota.js'
+import { filtrarVitrine, buscaEhCodigo, mensagemProcuraSemResultado, ordenarVitrine, OPCOES_ORDENACAO_VITRINE } from '../lib/vitrine.js'
+import { linkImovel, linkBuscaImoveis, linkVitrine, linkImoveisAraruama, linkImoveisSaoPedro } from '../lib/rota.js'
+import { SITE_URL } from '../config.js'
+import { useSeoPagina } from '../lib/seo.js'
 import BuscaImoveis from './BuscaImoveis.jsx'
 import LayoutPublico from './LayoutPublico.jsx'
 import CardImovel from './CardImovel.jsx'
@@ -28,15 +30,21 @@ const FILTROS_VAZIOS = {
 }
 
 // Página "Imóveis": lista todos os imóveis disponíveis, com busca, filtros avançados e favoritos.
-export default function Vitrine({ navegar, filtrosIniciais = {} }) {
+export default function Vitrine({ navegar, filtrosIniciais = {}, cidadeSeo = '' }) {
   const { imoveis, carregando, erro } = useVitrineImoveis()
   const { favoritos } = useFavoritos()
   const contato = useContatoSite()
   const [filtros, setFiltros] = useState({ ...FILTROS_VAZIOS, ...filtrosIniciais })
+  const [ordenacao, setOrdenacao] = useState('recentes')
 
-  useEffect(() => {
-    document.title = 'CRZ Imóveis'
-  }, [])
+  useSeoPagina(
+    cidadeSeo
+      ? `Imóveis à venda e para alugar em ${cidadeSeo} | CRZ Negócios Imobiliários`
+      : 'Imóveis à venda e para alugar em Araruama e São Pedro da Aldeia | CRZ Negócios Imobiliários',
+    cidadeSeo
+      ? `Casas, apartamentos, terrenos e imóveis comerciais à venda e para alugar em ${cidadeSeo}. Filtre por bairro, preço e tipo.`
+      : 'Casas, apartamentos, terrenos e imóveis comerciais à venda e para alugar em Araruama e São Pedro da Aldeia. Filtre por bairro, preço e tipo.'
+  )
 
   const assinaturaIniciais = JSON.stringify(filtrosIniciais)
   useEffect(() => {
@@ -61,8 +69,8 @@ export default function Vitrine({ navegar, filtrosIniciais = {} }) {
   }, [])
 
   const filtrados = useMemo(
-    () => filtrarVitrine(imoveis, filtros, favoritos).filter((i) => atendeBairro(i, filtros.bairro)),
-    [imoveis, filtros, favoritos]
+    () => ordenarVitrine(filtrarVitrine(imoveis, filtros, favoritos).filter((i) => atendeBairro(i, filtros.bairro)), ordenacao),
+    [imoveis, filtros, favoritos, ordenacao]
   )
 
   const filtrando = Boolean(
@@ -93,10 +101,14 @@ export default function Vitrine({ navegar, filtrosIniciais = {} }) {
 
   const abrir = useCallback((codigo) => navegar(linkImovel(codigo)), [navegar])
 
+  const canonico =
+    cidadeSeo === 'Araruama' ? linkImoveisAraruama : cidadeSeo === 'São Pedro da Aldeia' ? linkImoveisSaoPedro : linkVitrine
+
   return (
     <LayoutPublico navegar={navegar} paginaAtiva="vitrine">
-      <section className="vitrine-busca">
-        <h1>{filtros.soFavoritos ? 'Meus imóveis favoritos' : 'Encontre o seu imóvel'}</h1>
+      <link rel="canonical" href={`${SITE_URL}${canonico}`} />
+      <section className="vitrine-busca" id="vitrine-busca-topo">
+        <h1>{filtros.soFavoritos ? 'Meus imóveis favoritos' : cidadeSeo ? `Imóveis em ${cidadeSeo}` : 'Encontre o seu imóvel'}</h1>
         <BuscaImoveis imoveis={imoveis} valores={filtros} aoMudar={atualizarFiltro} aoBuscar={() => {}} />
         {buscaEhCodigo(filtros.busca) && <p className="dica-busca">Buscando pelo código {filtros.busca.toUpperCase()}</p>}
       </section>
@@ -106,6 +118,18 @@ export default function Vitrine({ navegar, filtrosIniciais = {} }) {
           {filtrados.length} {filtrados.length === 1 ? 'imóvel' : 'imóveis'}
         </span>
         <div className="acoes-barra-vitrine">
+          <select
+            className="ordenacao-vitrine"
+            aria-label="Ordenar por"
+            value={ordenacao}
+            onChange={(e) => setOrdenacao(e.target.value)}
+          >
+            {OPCOES_ORDENACAO_VITRINE.map((o) => (
+              <option key={o.id} value={o.id}>
+                Ordenar: {o.rotulo}
+              </option>
+            ))}
+          </select>
           {RECURSOS.favoritosVitrine && (favoritos.length > 0 || filtros.soFavoritos) && (
             <button
               type="button"
@@ -163,6 +187,24 @@ export default function Vitrine({ navegar, filtrosIniciais = {} }) {
             <CardImovel key={i.id} imovel={i} mostrarTipo prioridadeFoto={idx < 3} onAbrir={abrir} />
           ))}
         </main>
+      )}
+
+      {contato?.whatsapp && (
+        <div className="barra-fixa-mobile">
+          <a className="barra-fixa-item" href={linkWhatsapp(contato.whatsapp, 'Olá, gostaria de mais informações')} target="_blank" rel="noreferrer">
+            WhatsApp
+          </a>
+          <a className="barra-fixa-item" href={`tel:+${digitosWhatsapp(contato.whatsapp)}`}>
+            Ligar
+          </a>
+          <button
+            type="button"
+            className="barra-fixa-item"
+            onClick={() => document.getElementById('vitrine-busca-topo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            Filtros
+          </button>
+        </div>
       )}
     </LayoutPublico>
   )

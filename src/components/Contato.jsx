@@ -3,6 +3,9 @@ import { supabase } from '../lib/supabase.js'
 import { digitosWhatsapp, linkWhatsapp, telefoneExibicao } from '../lib/format.js'
 import { validarWhatsapp } from '../lib/configuracoes.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
+import { useSeoPagina } from '../lib/seo.js'
+import { linkContato } from '../lib/rota.js'
+import { SITE_URL } from '../config.js'
 import LayoutPublico from './LayoutPublico.jsx'
 
 const INTENCOES = [
@@ -31,6 +34,10 @@ export default function Contato({ navegar, imovelCodigo = '', imovelTitulo = '' 
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
   const contato = useContatoSite()
+  useSeoPagina(
+    'Contato | CRZ Negócios Imobiliários em Araruama e São Pedro da Aldeia',
+    'Fale com a CRZ Negócios Imobiliários pelo WhatsApp, e-mail ou formulário. Atendimento em Araruama e São Pedro da Aldeia.'
+  )
 
   const marca = (campo) => ({ value: form[campo], onChange: (e) => setForm((f) => ({ ...f, [campo]: e.target.value })) })
 
@@ -64,6 +71,7 @@ export default function Contato({ navegar, imovelCodigo = '', imovelTitulo = '' 
 
   return (
     <LayoutPublico navegar={navegar} paginaAtiva="contato">
+      <link rel="canonical" href={`${SITE_URL}${linkContato}`} />
       <section className="pagina-contato">
         <h1>Fale conosco</h1>
 

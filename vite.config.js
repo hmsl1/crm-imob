@@ -37,7 +37,16 @@ function gerarSitemap() {
   return {
     name: 'gerar-sitemap',
     async closeBundle() {
-      const paginasFixas = ['/', '/imoveis', '/contato', '/regularizacao-de-imoveis']
+      const paginasFixas = [
+        '/',
+        '/imoveis',
+        '/contato',
+        '/regularizacao-de-imoveis',
+        '/anuncie-seu-imovel',
+        '/politica-de-privacidade',
+        '/imoveis-em-araruama',
+        '/imoveis-em-sao-pedro-da-aldeia',
+      ]
       let urlsImoveis = []
 
       const url = process.env.VITE_SUPABASE_URL
@@ -85,7 +94,16 @@ function gerarSitemap() {
 export default defineConfig({
   plugins: [
     react(),
-    copiarIndexParasRotas(['painel', 'imoveis', 'contato', 'regularizacao-de-imoveis']),
+    copiarIndexParasRotas([
+      'painel',
+      'imoveis',
+      'contato',
+      'regularizacao-de-imoveis',
+      'anuncie-seu-imovel',
+      'politica-de-privacidade',
+      'imoveis-em-araruama',
+      'imoveis-em-sao-pedro-da-aldeia',
+    ]),
     gerarSitemap(),
   ],
 })

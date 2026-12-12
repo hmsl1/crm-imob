@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react'
 import { RECURSOS, MARCA } from '../config.js'
-import { linkInicio, linkVitrine, linkContato, linkRegularizacao, linkAnuncie, linkPrivacidade, linkBuscaImoveis } from '../lib/rota.js'
+import {
+  linkInicio,
+  linkVitrine,
+  linkContato,
+  linkRegularizacao,
+  linkAnuncie,
+  linkPrivacidade,
+  linkBuscaImoveis,
+  linkImoveisAraruama,
+  linkImoveisSaoPedro,
+} from '../lib/rota.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useFavoritos } from '../lib/favoritos.js'
 import { linkWhatsapp, telefoneExibicao } from '../lib/format.js'
@@ -105,6 +115,10 @@ export function SiteRodape({ navegar }) {
           <a href={linkContato} onClick={(e) => ir(e, linkContato)}>Contato</a>
         </nav>
       </div>
+      <nav className="rodape-nav rodape-nav-cidades">
+        <a href={linkImoveisAraruama} onClick={(e) => ir(e, linkImoveisAraruama)}>Imóveis em Araruama</a>
+        <a href={linkImoveisSaoPedro} onClick={(e) => ir(e, linkImoveisSaoPedro)}>Imóveis em São Pedro da Aldeia</a>
+      </nav>
       <p className="rodape-slogan">{MARCA.slogan}</p>
       <div className="rodape-identidade">
         {contato?.nome_responsavel && <strong>{contato.nome_responsavel}</strong>}

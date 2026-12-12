@@ -23,6 +23,13 @@ export function rotaDoCaminho(pathname = '/', search = '') {
 
   if (p === '/politica-de-privacidade') return { pagina: 'privacidade' }
 
+  if (p === '/imoveis-em-araruama') {
+    return { pagina: 'vitrine', filtros: { cidade: 'Araruama' }, cidadeSeo: 'Araruama' }
+  }
+  if (p === '/imoveis-em-sao-pedro-da-aldeia') {
+    return { pagina: 'vitrine', filtros: { cidade: 'São Pedro da Aldeia' }, cidadeSeo: 'São Pedro da Aldeia' }
+  }
+
   if (p === PREFIXO_VITRINE) {
     const sp = new URLSearchParams(search)
     const caracBruto = texto(sp, 'carac')
@@ -56,6 +63,8 @@ export const linkContato = '/contato'
 export const linkRegularizacao = '/regularizacao-de-imoveis'
 export const linkAnuncie = '/anuncie-seu-imovel'
 export const linkPrivacidade = '/politica-de-privacidade'
+export const linkImoveisAraruama = '/imoveis-em-araruama'
+export const linkImoveisSaoPedro = '/imoveis-em-sao-pedro-da-aldeia'
 export const linkImovel = (codigo) => `${PREFIXO_VITRINE}/${encodeURIComponent(codigo)}`
 
 // "/contato?imovel=CA0001&titulo=..." — usado pelo link "Prefiro mensagem" da página do imóvel,

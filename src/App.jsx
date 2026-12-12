@@ -117,7 +117,7 @@ export default function App() {
         ) : rota.pagina === 'privacidade' ? (
           <Privacidade navegar={navegar} />
         ) : rota.pagina === 'vitrine' ? (
-          <Vitrine navegar={navegar} filtrosIniciais={rota.filtros} />
+          <Vitrine navegar={navegar} filtrosIniciais={rota.filtros} cidadeSeo={rota.cidadeSeo} />
         ) : (
           <Inicio navegar={navegar} />
         )}

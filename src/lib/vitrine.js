@@ -76,6 +76,33 @@ export function filtrarVitrine(
   })
 }
 
+export const OPCOES_ORDENACAO_VITRINE = [
+  { id: 'recentes', rotulo: 'Mais recentes' },
+  { id: 'menor_preco', rotulo: 'Menor preço' },
+  { id: 'maior_preco', rotulo: 'Maior preço' },
+]
+
+// Menor preço do imóvel pra fins de ordenação (venda ou aluguel, o que houver); null fica sempre por último.
+function precoDeOrdenacao(imovel) {
+  const valores = [imovel.valor_venda, imovel.valor_aluguel].filter((v) => v !== null && v !== undefined)
+  return valores.length > 0 ? Math.min(...valores.map(Number)) : null
+}
+
+// Ordena a lista já filtrada da vitrine. "recentes" mantém a ordem que já vem do banco (mais novo
+// primeiro); os imóveis sem preço informado ficam sempre no fim, em qualquer ordenação por preço.
+export function ordenarVitrine(lista = [], ordenacao = 'recentes') {
+  if (ordenacao !== 'menor_preco' && ordenacao !== 'maior_preco') return lista
+  const comPreco = []
+  const semPreco = []
+  for (const i of lista) {
+    const p = precoDeOrdenacao(i)
+    if (p === null) semPreco.push(i)
+    else comPreco.push([p, i])
+  }
+  comPreco.sort((a, b) => (ordenacao === 'menor_preco' ? a[0] - b[0] : b[0] - a[0]))
+  return [...comPreco.map(([, i]) => i), ...semPreco]
+}
+
 // "Olá, tenho interesse no imóvel CA0001 (Casa no Centro)."
 export function mensagemInteresse(imovel) {
   const nome = imovel?.titulo ? ` (${imovel.titulo})` : ''
@@ -132,4 +159,30 @@ export function mensagemProcuraSemResultado(filtros, nomeResponsavel) {
 export function mensagemImovelNaoEncontrado(codigo, nomeResponsavel) {
   const saudacao = nomeResponsavel ? `Olá, ${nomeResponsavel.split(' ')[0]}!` : 'Olá!'
   return `${saudacao} Eu procurava o imóvel ${codigo} e não encontrei mais no site. Pode me ajudar a achar algo parecido?`
+}
+
+// Título da aba/SEO de um imóvel: "Casa 2 quartos em Araruama — R$ 390.000 | CRZ" (usa o que
+// o imóvel tiver preenchido; nunca inventa valor, quarto ou cidade que faltar).
+export function tituloSeoImovel(imovel) {
+  const tipo = TIPOS_IMOVEL.find((t) => t.id === imovel.tipo)?.rotulo ?? 'Imóvel'
+  const quartos = imovel.dormitorios ? `${imovel.dormitorios} quarto${imovel.dormitorios > 1 ? 's' : ''}` : ''
+  const local = [imovel.bairro, imovel.cidade].filter(Boolean).join(', ')
+  const preco = imovel.valor_venda != null ? moeda(imovel.valor_venda) : imovel.valor_aluguel != null ? `${moeda(imovel.valor_aluguel)}/mês` : ''
+
+  const partes = [[tipo, quartos].filter(Boolean).join(' ')]
+  if (local) partes.push(`em ${local}`)
+  let titulo = partes.join(' ')
+  if (preco) titulo += ` — ${preco}`
+  return `${titulo} | CRZ Negócios Imobiliários`
+}
+
+// Meta description de um imóvel: resume tipo, local, quartos/área e código, sem inventar dado que falte.
+export function descricaoSeoImovel(imovel) {
+  const tipo = TIPOS_IMOVEL.find((t) => t.id === imovel.tipo)?.rotulo ?? 'Imóvel'
+  const local = [imovel.bairro, imovel.cidade].filter(Boolean).join(', ') || 'Araruama e São Pedro da Aldeia'
+  const detalhes = []
+  if (imovel.dormitorios) detalhes.push(`${imovel.dormitorios} quarto${imovel.dormitorios > 1 ? 's' : ''}`)
+  if (imovel.area_construida) detalhes.push(`${imovel.area_construida}m²`)
+  const sufixoDetalhes = detalhes.length > 0 ? `, ${detalhes.join(', ')}` : ''
+  return `${tipo} em ${local}${sufixoDetalhes}. Código ${imovel.codigo} · CRZ Negócios Imobiliários.`
 }

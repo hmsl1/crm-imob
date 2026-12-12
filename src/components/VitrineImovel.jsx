@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { RECURSOS } from '../config.js'
+import { RECURSOS, SITE_URL } from '../config.js'
 import {
   TIPOS_IMOVEL,
   FINALIDADES,
@@ -13,10 +13,11 @@ import {
   atendeFinalidade,
   comCodigo,
 } from '../lib/imovel.js'
-import { precosDoImovel, moeda, linkWhatsapp, encargosMensais, pacoteMensalAluguel } from '../lib/format.js'
+import { precosDoImovel, moeda, linkWhatsapp, digitosWhatsapp, encargosMensais, pacoteMensalAluguel } from '../lib/format.js'
 import { chaveBairro } from '../lib/bairros.js'
-import { mensagemInteresse, mensagemImovelNaoEncontrado } from '../lib/vitrine.js'
+import { mensagemInteresse, mensagemImovelNaoEncontrado, tituloSeoImovel, descricaoSeoImovel } from '../lib/vitrine.js'
 import { linkVitrine, linkImovel, linkContatoImovel } from '../lib/rota.js'
+import { useSeoPagina } from '../lib/seo.js'
 import { useContatoSite } from '../lib/useContatoSite.js'
 import { useVitrineImoveis, lerImovelCache, buscarImovelVitrinePorCodigo } from '../lib/useVitrineImoveis.js'
 import { useFavoritos } from '../lib/favoritos.js'
@@ -55,9 +56,10 @@ export default function VitrineImovel({ codigo, navegar }) {
     }
   }, [codigo])
 
-  useEffect(() => {
-    document.title = imovel ? `${imovel.codigo} · ${imovel.titulo} — CRZ Imóveis` : 'CRZ Imóveis'
-  }, [imovel])
+  useSeoPagina(
+    imovel ? tituloSeoImovel(imovel) : 'CRZ Negócios Imobiliários',
+    imovel ? descricaoSeoImovel(imovel) : undefined
+  )
 
   const fotos = imovel?.fotos ?? []
   const totalFotos = fotos.length
@@ -83,21 +85,29 @@ export default function VitrineImovel({ codigo, navegar }) {
     return () => window.removeEventListener('keydown', aoTecla)
   }, [lightbox, totalFotos])
 
+  // Prioridade (nessa ordem, cada critério só desempata o anterior): mesma finalidade (já filtrado
+  // acima), mesmo tipo, mesma cidade/bairro e só depois preço parecido — nunca o contrário, pra um
+  // aluguel não sugerir venda, nem um apartamento sugerir um galpão só porque o preço bate.
   const semelhantes = useMemo(() => {
     if (!RECURSOS.imoveisSemelhantes || !imovel || todosImoveis.length === 0) return []
     const bairroAtual = chaveBairro(imovel.bairro)
+    const cidadeAtual = (imovel.cidade || '').trim().toLowerCase()
     const precoBase = Number(imovel.valor_venda || imovel.valor_aluguel || 0)
+
+    const chaveDeOrdenacao = (i) => {
+      const mesmoTipo = i.tipo === imovel.tipo ? 0 : 1
+      const mesmoBairro = Boolean(bairroAtual) && chaveBairro(i.bairro) === bairroAtual
+      const mesmaCidade = Boolean(cidadeAtual) && (i.cidade || '').trim().toLowerCase() === cidadeAtual
+      const local = mesmoBairro ? 0 : mesmaCidade ? 1 : 2
+      const precoOutro = Number(i.valor_venda || i.valor_aluguel || 0)
+      const difPreco = precoBase > 0 && precoOutro > 0 ? Math.abs(precoOutro - precoBase) / precoBase : 1
+      return [mesmoTipo, local, difPreco]
+    }
+
     return todosImoveis
       .filter((i) => i.codigo !== imovel.codigo && atendeFinalidade(i.finalidade, imovel.finalidade === 'venda_aluguel' ? '' : imovel.finalidade))
-      .map((i) => {
-        let pontos = 0
-        if (bairroAtual && chaveBairro(i.bairro) === bairroAtual) pontos += 3
-        if (i.tipo === imovel.tipo) pontos += 2
-        const precoOutro = Number(i.valor_venda || i.valor_aluguel || 0)
-        if (precoBase > 0 && precoOutro > 0 && Math.abs(precoOutro - precoBase) / precoBase <= 0.35) pontos += 2
-        return { item: i, pontos }
-      })
-      .sort((a, b) => b.pontos - a.pontos)
+      .map((i) => ({ item: i, chave: chaveDeOrdenacao(i) }))
+      .sort((a, b) => a.chave[0] - b.chave[0] || a.chave[1] - b.chave[1] || a.chave[2] - b.chave[2])
       .slice(0, 3)
       .map((x) => x.item)
   }, [imovel, todosImoveis])
@@ -288,6 +298,7 @@ export default function VitrineImovel({ codigo, navegar }) {
 
   return (
     <LayoutPublico navegar={navegar} paginaAtiva="imovel">
+      <link rel="canonical" href={`${SITE_URL}${linkImovel(imovel.codigo)}`} />
       <div className={usarBento ? 'vitrine-imovel-largo' : 'vitrine-imovel'}>
         <button type="button" className="link voltar" onClick={() => navegar(linkVitrine)}>
           ← Ver todos os imóveis
@@ -564,6 +575,22 @@ export default function VitrineImovel({ codigo, navegar }) {
                 </button>
               ))}
             </div>
+          )}
+        </div>
+      )}
+
+      {linkFalar && (
+        <div className="barra-fixa-mobile">
+          <a className="barra-fixa-item" href={linkFalar} target="_blank" rel="noreferrer">
+            WhatsApp
+          </a>
+          <a className="barra-fixa-item" href={`tel:+${digitosWhatsapp(whatsapp)}`}>
+            Ligar
+          </a>
+          {linkAgendar && (
+            <a className="barra-fixa-item" href={linkAgendar} target="_blank" rel="noreferrer">
+              Agendar visita
+            </a>
           )}
         </div>
       )}

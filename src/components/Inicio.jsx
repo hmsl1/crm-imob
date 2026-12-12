@@ -10,7 +10,7 @@ import { useContatoSite } from '../lib/useContatoSite.js'
 import { useVitrineImoveis } from '../lib/useVitrineImoveis.js'
 import { lerCache, gravarCache } from '../lib/cache.js'
 import { useSeoPagina } from '../lib/seo.js'
-import { MARCA } from '../config.js'
+import { MARCA, SITE_URL } from '../config.js'
 import BuscaImoveis from './BuscaImoveis.jsx'
 import BlocoConfianca from './BlocoConfianca.jsx'
 import LayoutPublico from './LayoutPublico.jsx'
@@ -94,6 +94,7 @@ export default function Inicio({ navegar }) {
 
   return (
     <LayoutPublico navegar={navegar} paginaAtiva="inicio">
+      <link rel="canonical" href={SITE_URL} />
       <section className="hero-inicio" style={{ backgroundImage: `url(${contato?.hero_imagem_url || BANNER_PADRAO})` }}>
         <div className="hero-conteudo">
           <span className="hero-slogan">{MARCA.slogan}</span>
@@ -132,6 +133,7 @@ export default function Inicio({ navegar }) {
             valores={filtros}
             aoMudar={(campo, valor) => setFiltros((f) => ({ ...f, [campo]: valor }))}
             aoBuscar={() => navegar(linkBuscaImoveis(filtros))}
+            ocultarFinalidade
           />
         </div>
       </div>
